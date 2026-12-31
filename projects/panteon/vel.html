@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Велес — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#0d0f14; --panel:#141821; --panel2:#1a1f2b; --line:#2a3140;
+  --gold:#d4a24a; --gold2:#f0c674; --text:#d8dde6; --dim:#8b93a3;
+  --green:#7ec98f; --amber:#e0a458; --red:#d97878; --mono:'JetBrains Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'PT Sans','Segoe UI',sans-serif;line-height:1.6}
+a{color:var(--gold2);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.layout>*{min-width:0}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.crumbs{font-size:.85rem;color:var(--dim);margin-bottom:18px}
+.crumbs a{color:var(--dim)}
+.crumbs b{color:var(--gold2)}
+h1{font-size:1.9rem;color:var(--gold2);letter-spacing:.5px}
+.sub{color:var(--dim);font-size:.95rem;margin:4px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:20px;max-width:100%}
+.section h2{color:var(--gold);font-size:1.15rem;margin-bottom:10px}
+.section p{margin:8px 0}
+.lead{color:var(--text)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;border:1px solid var(--gold);
+     background:transparent;color:var(--gold2);font-family:var(--mono);font-size:.85rem;cursor:pointer}
+.btn:hover{background:rgba(212,162,74,.12)}
+.btn.ghost{border-color:var(--line);color:var(--dim)}
+.hint{font-size:.78rem;color:var(--dim);font-family:var(--mono)}
+.attr{margin-top:16px}
+.attr .a{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.attr .a .ic{flex:0 0 26px;height:26px;border-radius:6px;background:rgba(212,162,74,.12);
+     display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:14px}
+.attr .a b{color:var(--gold2);font-weight:600}
+.attr .a span{color:var(--dim);font-size:.88rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:.85rem;margin:12px 0}
+.flow .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--gold2)}
+.flow .arrow{color:var(--gold)}
+.rule{border-left:3px solid var(--gold);padding:8px 14px;background:rgba(212,162,74,.06);
+      border-radius:0 8px 8px 0;margin:12px 0;font-style:italic;color:var(--text)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:var(--panel2);color:var(--gold2);font-weight:600}
+td code{font-family:var(--mono);font-size:.85rem;color:var(--gold2)}
+.scroll{background:#0a0c10;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow-x:auto}
+.scroll .cap{font-family:var(--mono);font-size:.75rem;color:var(--dim);margin-bottom:8px}
+pre{font-family:var(--mono);font-size:.82rem;color:var(--text);white-space:pre;overflow-x:auto;max-width:100%}
+.warnbox{border:1px solid var(--amber);border-left:4px solid var(--amber);background:rgba(224,164,88,.07);
+     border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:.92rem}
+.warnbox b{color:var(--amber)}
+.phases .ph{display:flex;gap:12px;margin:10px 0}
+.phases .ph .n{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid var(--gold);
+     color:var(--gold2);display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.checklist{list-style:none}
+.checklist li{padding:7px 0;border-top:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+.checklist input{margin-top:4px;accent-color:var(--gold)}
+.checklist .done{color:var(--dim);text-decoration:line-through}
+.counter{font-family:var(--mono);color:var(--gold2);font-size:.85rem;margin:8px 0}
+.note{font-size:.82rem;color:var(--dim)}
+.illu{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0c10}
+.foot{margin-top:30px;text-align:center;color:var(--dim);font-size:.8rem}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.fade.visible{opacity:1;transform:none}
+.status-ok{color:var(--green);font-family:var(--mono);font-size:.85rem}
+.status-bad{color:var(--amber);font-family:var(--mono);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="layout">
+
+<!-- ЛЕВАЯ КОЛОНКА -->
+<div>
+<div class="panel illu">
+<svg viewBox="0 0 300 360" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f0c674"/><stop offset="1" stop-color="#b98a34"/>
+</linearGradient>
+</defs>
+<rect width="300" height="360" fill="#0a0c10"/>
+<g fill="#f0c674" opacity=".5">
+<circle cx="30" cy="36" r="1.2"/><circle cx="70" cy="22" r="1"/><circle cx="120" cy="44" r="1.3"/>
+<circle cx="180" cy="26" r="1"/><circle cx="240" cy="40" r="1.2"/><circle cx="270" cy="20" r="1"/>
+<circle cx="52" cy="66" r="1"/><circle cx="255" cy="70" r="1.1"/>
+</g>
+<text x="150" y="30" text-anchor="middle" font-family="monospace" font-size="11" fill="#8b93a3">minio · 9000 / 9001</text>
+<!-- амбар -->
+<g>
+<rect x="70" y="70" width="160" height="120" rx="6" fill="#1a1f2b" stroke="#d4a24a" stroke-width="1.5"/>
+<polygon points="60,74 150,40 240,74" fill="#141821" stroke="#d4a24a" stroke-width="1.5"/>
+<circle cx="150" cy="66" r="6" fill="#d4a24a"/>
+<!-- ворота API и консоли -->
+<rect x="88" y="120" width="52" height="70" rx="3" fill="#0d0f14" stroke="#7ec98f" stroke-width="1.4"/>
+<rect x="160" y="120" width="52" height="70" rx="3" fill="#0d0f14" stroke="#f0c674" stroke-width="1.4"/>
+<text x="114" y="112" text-anchor="middle" font-family="monospace" font-size="9" fill="#7ec98f">9000 · s3</text>
+<text x="186" y="112" text-anchor="middle" font-family="monospace" font-size="9" fill="#f0c674">9001 · ui</text>
+<g stroke="#8b93a3" stroke-width="1">
+<line x1="100" y1="130" x2="100" y2="180"/><line x1="112" y1="130" x2="112" y2="180"/><line x1="124" y1="130" x2="124" y2="180"/>
+<line x1="172" y1="130" x2="172" y2="180"/><line x1="184" y1="130" x2="184" y2="180"/><line x1="196" y1="130" x2="196" y2="180"/>
+</g>
+</g>
+<!-- стеллаж ковшей -->
+<g>
+<line x1="40" y1="216" x2="260" y2="216" stroke="#2a3140" stroke-width="2"/>
+<line x1="40" y1="262" x2="260" y2="262" stroke="#2a3140" stroke-width="2"/>
+<!-- ковши верхний ряд -->
+<g>
+<path d="M60 190 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="73" cy="182" r="3" fill="#7ec98f"/>
+<path d="M100 190 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="113" cy="182" r="3" fill="#7ec98f"/>
+<path d="M140 190 h26 l-4 26 h-18 z" fill="#141821" stroke="#e0a458" stroke-width="1.3"/>
+<circle cx="153" cy="182" r="3" fill="#e0a458"/>
+<path d="M180 190 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="193" cy="182" r="3" fill="#7ec98f"/>
+<path d="M220 190 h26 l-4 26 h-18 z" fill="#141821" stroke="#d97878" stroke-width="1.3"/>
+<circle cx="233" cy="182" r="3" fill="#d97878"/>
+</g>
+<!-- ковши нижний ряд -->
+<g>
+<path d="M60 236 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="73" cy="228" r="3" fill="#7ec98f"/>
+<path d="M100 236 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="113" cy="228" r="3" fill="#7ec98f"/>
+<path d="M140 236 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="153" cy="228" r="3" fill="#7ec98f"/>
+<path d="M180 236 h26 l-4 26 h-18 z" fill="#141821" stroke="#f0c674" stroke-width="1.3"/>
+<circle cx="193" cy="228" r="3" fill="#f0c674"/>
+<path d="M220 236 h26 l-4 26 h-18 z" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<circle cx="233" cy="228" r="3" fill="#7ec98f"/>
+</g>
+</g>
+<!-- монеты Велеса -->
+<g fill="#d4a24a" opacity=".85">
+<circle cx="46" cy="308" r="6"/><circle cx="62" cy="314" r="5"/><circle cx="80" cy="306" r="6"/>
+<circle cx="220" cy="310" r="6"/><circle cx="238" cy="315" r="5"/><circle cx="254" cy="307" r="6"/>
+</g>
+<text x="150" y="336" text-anchor="middle" font-family="monospace" font-size="10" fill="#d4a24a">veles · склад мудрости</text>
+<text x="150" y="352" text-anchor="middle" font-family="monospace" font-size="9" fill="#8b93a3">одно хранилище · две двери</text>
+</svg>
+</div>
+
+<div class="panel attr">
+<div class="a"><div class="ic">&#10148;</div><div><b>Стадо</b><br><span>бакеты: у каждого свой загон и своя политика</span></div></div>
+<div class="a"><div class="ic">&#10022;</div><div><b>Ключ S3</b><br><span>access и secret — только через секрет-хранилище, не в git</span></div></div>
+<div class="a"><div class="ic">&#9672;</div><div><b>Посох mc</b><br><span>клиент MinIO: alias, bucket, mirror — вся власть в руках</span></div></div>
+<div class="a"><div class="ic">&#10058;</div><div><b>Ковш-версионирование</b><br><span>каждая перезапись сохраняет прошлое состояние объекта</span></div></div>
+</div>
+</div>
+
+<!-- ПРАВАЯ КОЛОНКА -->
+<div>
+<div class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="spirits.html">Духи</a> &rarr; <b>Велес</b></div>
+
+<h1>Велес</h1>
+<div class="sub">склад мудрости · MinIO — объектное хранилище · k3s</div>
+
+<div class="section">
+<p class="lead">Велес — бог скота и богатства, ходок между мирами. В пантеоне он держит <b>объектное хранилище</b>: артефакты сборок, фотографии, дампы, всё, что не положишь в git и не оставишь на диске ВМ. У каждого ковша свой загон — и своя судьба: одни живут вечно, другие чистятся по кругу.</p>
+<p>Пока тело не воплощено: слот на k3s зарезервирован картой, адрес и двери вписаны как ожидаемые — страница создана раньше тела, чтобы при рождении всё легло по свету, а не по памяти.</p>
+<div class="btnrow">
+<a class="btn" href="http://10.0.0.5:9001">Перейти к сервису</a>
+<button class="btn ghost" id="btn-health">Проверить духа</button>
+</div>
+<div class="hint">healthcheck: GET http://10.0.0.5:9000/minio/health/live</div>
+<div id="health-status"></div>
+</div>
+
+<div class="section fade">
+<h2>Путь мудрости</h2>
+<div class="flow">
+<span class="node">Кузня</span><span class="arrow">&rarr;</span>
+<span class="node">Велес</span><span class="arrow">&rarr;</span>
+<span class="node">Кощей</span>
+</div>
+<div class="rule">Создаёт артефакт — кузня, кладёт его в ковш — пайплайн, а копию всей мудрости — Кощей. Велес сам ничего не рождает и сам не спасается: он хранит то, что ему принесли.</div>
+</div>
+
+<div class="section fade">
+<h2>Кто что хранит</h2>
+<table>
+<tr><th>Ковш</th><th>Что лежит</th><th>Политика</th></tr>
+<tr><td><code>lab-artifacts</code></td><td>артефакты сборок Сварога: образы, пакеты, бинари</td><td>чистка по кругу: старше 30 дней — вон</td></tr>
+<tr><td><code>photos</code></td><td>фотографии и личные файлы</td><td>вечно + версионирование включено</td></tr>
+<tr><td><code>db-dumps</code></td><td>дампы баз перед обновлениями</td><td>последние 5, старше — вон</td></tr>
+<tr><td><code>backup-staging</code></td><td>стейджинг перед вывозом на Кощея</td><td>транзитный: вынесли — чисти</td></tr>
+</table>
+<p class="note">Политики срока жизни прописываются правилом lifecycle на сам бакет — ковш следит за своим стадом сам, а не по памяти хозяина.</p>
+</div>
+
+<div class="section fade">
+<h2>Свитки</h2>
+<div class="scroll"><div class="cap">свиток I · поднять склад на k3s (или в docker любой ВМ)</div>
+<pre>docker run -d --name veles   -p 9000:9000 -p 9001:9001   -v /srv/veles/data:/data   -e MINIO_ROOT_USER=veles_admin   -e MINIO_ROOT_PASSWORD=СМЕН_И_В_СЕКРЕТЫ   minio/minio server /data --console-address &quot;:9001&quot;</pre></div>
+<div class="scroll"><div class="cap">свиток II · посох: alias, ковши, версии, жизнь</div>
+<pre>mc alias set veles http://10.0.0.5:9000 veles_admin $S3_SECRET
+mc mb veles/lab-artifacts veles/photos veles/db-dumps
+mc version enable veles/photos
+mc ilm rule add veles/lab-artifacts --expire-days 30
+mc ilm rule add veles/db-dumps --expire-days 30 --keep-min 5
+mc anonymous set none veles/photos   # никто снаружи не заглянет</pre></div>
+<div class="scroll"><div class="cap">свиток III · копия у Кощея: зеркало ковшей на NAS</div>
+<pre># еженощное зеркало на NAS (rsync/mc mirror по расписанию)
+mc mirror --overwrite veles/photos /mnt/koschei/veles/photos
+# или надёжнее — restic с S3-бэкендом поверх Велеса
+restic -r s3:http://10.0.0.5:9000/restic backup /srv/veles/data</pre></div>
+</div>
+
+<div class="section fade">
+<h2>Границы роли</h2>
+<div class="warnbox"><b>Велес — не NAS.</b> Повседневные файлы семьи — в дому Кощея. Велес — для того, что кладётся программой по протоколу S3: артефакты, дампы, бэкап-стейджинг. Вручную в браузере грузить семейные фото на 9001 можно, но тогда Кощей остаётся без зеркала.</div>
+<div class="warnbox"><b>Велес не бэкапит сам себя.</b> Версионирование спасает от случайной перезаписи, но не от смерти ноды k3s или сгоревшего диска. Копия ковшей обязана лежать у Кощея — иначе склад хранит чужую мудрость и теряет свою.</div>
+</div>
+
+<div class="section fade phases">
+<h2>Фазы</h2>
+<div class="ph"><div class="n">1</div><div><b>Тело:</b> MinIO поднят на k3s (или docker-контейнером), обе двери отвечают, root-пароль уйдёл в секрет-хранилище.</div></div>
+<div class="ph"><div class="n">2</div><div><b>Стадо:</b> ковши созданы, версии и life-cycle включены, анонимный доступ закрыт, посох mc настроен у хозяина.</div></div>
+<div class="ph"><div class="n">3</div><div><b>Вечность:</b> зеркало на Кощея по расписанию, метрики склада в Аргуса (prometheus-экспортер MinIO), проверка восстановления одного объекта.</div></div>
+</div>
+
+<div class="section fade">
+<h2>Чек-лист · 10 пунктов</h2>
+<div class="counter" id="vel-count">Закрыто: 0 из 10</div>
+<ul class="checklist" id="vel-checklist">
+<li><label><input type="checkbox">Контейнер MinIO поднят, обе двери отвечают (9000, 9001)</label></li>
+<li><label><input type="checkbox">Root-пароль сменён и спрятан в секреты (не в git, не в чек-листе)</label></li>
+<li><label><input type="checkbox">Ковши созданы под нужды: artifacts, photos, db-dumps, staging</label></li>
+<li><label><input type="checkbox">Версионирование включено там, где живут драгоценности (photos)</label></li>
+<li><label><input type="checkbox">Life-cycle правила прописаны: artifacts и dumps чистятся сами</label></li>
+<li><label><input type="checkbox">Анонимный доступ закрыт на все ковши</label></li>
+<li><label><input type="checkbox">Посох mc настроен: alias veles отвечает на первую команду</label></li>
+<li><label><input type="checkbox">Зеркало на Кощея работает по расписанию (или restic вывозит)</label></li>
+<li><label><input type="checkbox">Таргет MinIO в Аргусе светится зелёным (метрики экспортера)</label></li>
+<li><label><input type="checkbox">Восстановление проверено: один объект вытащен из копии Кощея</label></li>
+</ul>
+<p class="note">Отметки живут в браузере. Отметил пункт — ткнул, снял — тоже.</p>
+</div>
+
+<div class="foot">Пантеон домашней лаборатории · Велес · скот богов хранится у богов</div>
+</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  // fade
+  var obs = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target);} });
+  },{threshold:.05,rootMargin:"0px 0px -20px 0px"});
+  document.querySelectorAll('.fade').forEach(function(el){ obs.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll('.fade:not(.visible)').forEach(function(el){ el.classList.add('visible'); });
+  }, 3000);
+
+  // checklist
+  var KEY='vel-checklist', boxes=document.querySelectorAll('#vel-checklist input'), cnt=document.getElementById('vel-count');
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+  function paint(){
+    var st=load(), n=0;
+    boxes.forEach(function(b,i){ b.checked=!!st[i]; if(b.checked)n++; b.parentElement.parentElement.className = b.checked?'done':''; });
+    cnt.textContent='Закрыто: '+n+' из '+boxes.length;
+  }
+  boxes.forEach(function(b,i){
+    b.addEventListener('change',function(){ var st=load(); st[i]=b.checked; localStorage.setItem(KEY,JSON.stringify(st)); paint(); });
+  });
+  paint();
+
+  // healthcheck
+  var st=document.getElementById('health-status');
+  document.getElementById('btn-health').addEventListener('click',function(){
+    st.textContent='стучусь...'; st.className='status-ok';
+    var done=false, url='http://10.0.0.5:9000/minio/health/live';
+    var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},2500);
+    fetch(url,{signal:ctl.signal,cache:'no-store'}).then(function(r){
+      clearTimeout(t); done=true;
+      st.textContent = r.ok ? 'дух в теле: /minio/health/live отвечает 200'
+                            : 'шлюз отвечает, но дух мутный: HTTP '+r.status;
+    }).catch(function(){
+      if(done)return;
+      // no-cors фолбэк: opaque-ответ значит «порт жив»
+      fetch(url,{mode:'no-cors',cache:'no-store'}).then(function(){
+        st.textContent='дух в теле: порт отвечает (ответ непрозрачен, но жив)';
+      }).catch(function(){
+        st.textContent='шлюз не отвечает — Велес ещё не поднят';
+        st.className='status-bad';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

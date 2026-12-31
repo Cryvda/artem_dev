@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Денница — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#gate">Врата и стражи</a> &rarr; <span>Денница</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Утренняя звезда над тремя машинами — заря обновлений">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="38" cy="120" r="1.4" fill="#3a3a5c"/><circle cx="266" cy="96" r="1.4" fill="#3a3a5c"/>
+          <circle cx="52" cy="330" r="1.4" fill="#3a3a5c"/><circle cx="250" cy="316" r="1.4" fill="#3a3a5c"/>
+          <circle cx="24" cy="216" r="1.2" fill="#2c2c48"/><circle cx="280" cy="196" r="1.2" fill="#2c2c48"/>
+          <text x="150" y="18" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">apt &#183; колодец &#183; 3142</text>
+          <g stroke="#d4a73c" stroke-width="1.8" stroke-linecap="round">
+            <path d="M150 52V26M134 70h-26M166 70h26M139 59l-17-17M161 59l17-17M139 81l-17 17M161 81l17 17"/>
+          </g>
+          <circle cx="150" cy="70" r="16" fill="#2a2410" stroke="#d4a73c" stroke-width="2.4"/>
+          <circle cx="150" cy="70" r="8" fill="none" stroke="#f0d080" stroke-width="1.3"/>
+          <g stroke="#d4a73c" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <path d="M150 112q-28 24-52 42M150 112v60M150 112q28 24 52 42"/>
+          </g>
+          <g fill="#f0d080">
+            <circle cx="98" cy="162" r="2.4"/><circle cx="150" cy="180" r="2.4"/><circle cx="202" cy="162" r="2.4"/>
+            <circle cx="92" cy="190" r="2"/><circle cx="208" cy="190" r="2"/>
+          </g>
+          <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+            <rect x="58" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="66" y="252" fill="#8a94a8">test</text><circle cx="112" cy="249" r="3" fill="#e67e22"/>
+            <text x="66" y="266" fill="#e67e22">waiting</text>
+            <rect x="117" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="125" y="252" fill="#8a94a8">lab</text><circle cx="171" cy="249" r="3" fill="#e67e22"/>
+            <text x="125" y="266" fill="#e67e22">waiting</text>
+            <rect x="176" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="184" y="252" fill="#8a94a8">home</text><circle cx="230" cy="249" r="3" fill="#e67e22"/>
+            <text x="184" y="266" fill="#e67e22">waiting</text>
+            <text x="66" y="300" fill="#8a94a8">rings: test &#8594; lab &#8594; home</text>
+            <text x="66" y="314" fill="#d4a73c">rings: test &#8594; lab &#8594; home</text>
+          </g>
+          <path d="M40 344q12 8 24 0M236 344q12 8 24 0" fill="none" stroke="#242438" stroke-width="4" stroke-linecap="round"/>
+          <path d="M40 344q12 8 24 0M236 344q12 8 24 0" fill="none" stroke="#32324c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M124 344a26 26 0 0 1 52 0z" fill="#2a2410" stroke="#d4a73c" stroke-width="1.5"/>
+          <path d="M118 340h64" stroke="#d4a73c" stroke-width="1.2" stroke-dasharray="3 4" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Заря идёт кольцами — каждый узел встретит её в свой срок. <b>Денница</b> — носитель зари обновлений.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>
+            <span><span class="what">Заря</span> — <span class="why">apt-колодец: узлы не ходят в интернет поодиночке, пакеты текут одним потоком через 3142</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5" stroke-linecap="round"/></svg>
+            <span><span class="what">Колесо</span> — <span class="why">unattended-upgrades: ночью качают и ставят security-обновления, к утру узлы свежи</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="5" r="2.4"/><circle cx="5.5" cy="18" r="2.4"/><circle cx="18.5" cy="18" r="2.4"/><path d="M12 7.4v5M10.4 6.6 7 16M13.6 6.6 17 16" stroke-linecap="round"/></svg>
+            <span><span class="what">Кольца</span> — <span class="why">порядок встречи с патчем: test &rarr; lab &rarr; home — первой встречает тестовая ВМ</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M4 5h16v11H4z"/><path d="M4 9h16M8 20h8M12 16v4" stroke-linecap="round"/></svg>
+            <span><span class="what">Отчёт</span> — <span class="why">журнал unattended-upgrades и apt history: кто получил зарю, кто ещё в ночи</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Денница</h1>
+      <p class="subline">Утренняя звезда &middot; <b>apt-колодец</b> и ночные обновления Linux &middot; <b>3142</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">Денница — утренняя звезда, сын Даждьбога, свет, который встаёт раньше солнца. Пока Хорс везёт дневное светило по небу Windows-машин, Денница зажигает зарю для Linux-мира: LXC, контейнеры и виртуалки не ходят в большую сеть поодиночке — пакеты текут одним колодцем, security-патчи ставятся ночью, и к утру узлы уже свежи.</p>
+
+      <p class="lead">Тело — LXC на земле Даждьбога с apt-колодцем (apt-cacher-ng, порт <code>3142</code>; позже рядом может встать aptly для своих репозиториев). Узлы приходят не сами — их ведёт политика: файл <code>/etc/apt/apt.conf.d/20auto-upgrades</code> и список источников в <code>50unattended-upgrades</code>. Отчётность простая и честная: unattended-upgrades пишет в свой журнал, apt хранит историю в <code>/var/log/apt/history.log</code>.</p>
+
+      <p class="turn">…и заря разгорается кольцами</p>
+
+      <p class="lead">В пантеоне Денница стоит в «Вратах и стражах» рядом с Хорсом — не как стена, а как источник: заря не барьер, а служба, без которой Linux-узлы остаются в темноте уязвимостей. Тело ещё не воплощено: LXC предстоит родиться на земле Даждьбога, и место в реестре земли зарезервировано. Страница создана раньше тела — чтобы при рождении всё легло по свету, а не по памяти.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://dennitsa.home:3142/acng-report.html">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-dennitsa">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="dennitsa-note">Кнопка дёргает <code>http://dennitsa.home:3142/acng-report.html</code> — пока колодец не выкопан, скажет честно.</p>
+
+      <section class="panel fade">
+        <h2>Путь света</h2>
+        <p class="ph">Свет не берётся изнутри сети — его приносят из большой сети, дают выкопанному колодцу и раздают узлам.</p>
+        <div class="flow">
+          <div class="fnode"><b>Debian и Ubuntu mirror</b><span>источник света в большой сети</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Денница</b><span>колодец: качает и кеширует пакеты один раз для всех</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Узлы</b><span>unattended-upgrades берут свет по расписанию</span></div>
+        </div>
+        <div class="frule">правило света: качает — <b>колодец</b>, одобряют — <b>кольца</b>, ставят — <b>узлы</b> ночью</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что светит и кому</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Кому</th><th>Что светит</th><th>Как приходит</th></tr></thead>
+          <tbody>
+            <tr><td>Тестовая ВМ</td><td>security-обновления, первый виток любого патча</td><td>кольцо <code>test</code></td></tr>
+            <tr><td>LXC и ВМ лабы</td><td>security и минорные обновления</td><td>кольцо <code>lab</code></td></tr>
+            <tr><td>Домашние узлы (контейнеры, серверы)</td><td>то, что прошло кольца без ран</td><td>кольцо <code>home</code></td></tr>
+            <tr><td>Денница сам</td><td>синхронизация колодца с зеркалами</td><td>по расписанию — колодец наполняется сам</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык света: конфиги и команды</h2>
+        <p class="ph">Минимум, который открывает роль: колодец на LXC, политика на узле, ночные обновления по кольцам.</p>
+
+        <div class="lbl">Колодец</div>
+        <code class="blk"><span class="cm"># на LXC Даждьбога: колодец света одним ходом</span>
+apt install -y apt-cacher-ng
+systemctl enable --now apt-cacher-ng</code>
+
+        <div class="lbl">Политика узла (ведём машину к колодцу и ночной заре)</div>
+        <code class="blk"><span class="cm"># прокси для apt: все пакеты текут через колодец</span>
+echo 'Acquire::http::Proxy "http://dennitsa.home:3142";' \
+  &gt; /etc/apt/apt.conf.d/90dennitsa
+
+<span class="cm"># включаем ночные обновления</span>
+echo 'APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";' \
+  &gt; /etc/apt/apt.conf.d/20auto-upgrades</code>
+
+        <div class="lbl">Кольца (первый виток — только security, без сюрпризов)</div>
+        <code class="blk"><span class="cm"># в 50unattended-upgrades: только security-карман</span>
+Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}-security";
+};
+<span class="cm"># отчёт по утрам: кто получил зарю, кто ещё в ночи</span>
+Unattended-Upgrade::Mail "root";</code>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5" stroke-linecap="round"/></svg>
+          <span><b>Заря не должна слепить.</b> unattended-upgrades ставит только то, что не требует вмешательства: конфиги, требующие решения, он отложит — и хорошо. Ядро и крупные обновления по ночам не ходят: их ведёт Рарог руками по кольцам.</span></div>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Денница не бэкап и не откат.</b> Денница — про доставку света, не про спасение. Перед большим витком — снапшот на Даждьбоге, после — строка в хронику Локи. Стена остаётся за Перуном.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">Заря появляется после земли: сначала слот в реестре, потом тело, потом колесо расписаний.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Тела нет: LXC ещё не создан. Место зарезервировано в реестре земли Даждьбога — страница живёт, тело подождёт.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; заря задышит</h4><p>Колодец стоит (apt-cacher-ng), узлы ведут к нему политикой, unattended-upgrades включён, отчёты по кольцам читаются в журналах.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; заря как код</h4><p>Политики узлов и конфиг колодца — скриптом на Рода; свежесть пакетов светится у Аргуса (node_exporter + textfile collector); рядом приживается aptly для своих репозиториев.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Денницы</h2>
+        <p class="ph">Каждый пункт — один луч зари. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="dennitsa-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="dennitsa-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">LXC с apt-cacher-ng создан на Даждьбоге<span class="s">колодец выкопан</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Узлы ведут к колодцу политикой 90dennitsa<span class="s">пакеты текут одним потоком</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">20auto-upgrades включён на первом узле<span class="s">заря тикает по ночам</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Кольца размечены: test, lab, home<span class="s">колесо расписаний зажглось</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Первый security-патч прошёл кольцами: test &rarr; lab<span class="s">заря не слепит</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Отчёт в журнале unattended-upgrades читается<span class="s">видно, кто ещё в ночи</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">apt history ведёт путь каждого патча<span class="s">история в /var/log/apt/history.log</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">node_exporter + textfile collector<span class="s">свежесть светится у Аргуса</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Конфиг колодца и политики узлов лежат на Рода<span class="s">заря воспроизводится</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Перед большим витком — снапшот и строка в хронику Локи<span class="s">откат возможен всегда</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Рубеж держит Перун, свет обновлений несут Хорс и Денница.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; обновления &middot; 31.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var DENNITSA_URL = "http://dennitsa.home:3142/acng-report.html";
+  var note = document.getElementById("dennitsa-note");
+  var btn = document.getElementById("check-dennitsa");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — Денница ещё не взошёл";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "слушаю зарю…";
+    fetchStatus(DENNITSA_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("dennitsa-checklist");
+  var count = document.getElementById("dennitsa-count");
+  var KEY = "dennitsa-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

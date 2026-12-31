@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кощей — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+  --gate:#9b84d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note.ok{color:var(--ok)}
+.note.warn{color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="creatures.html">Существа</a> &rarr; <span>Кощей</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Ларец на дубе — ещё не отлит; внутри заяц, утка, яйцо, игла">
+<rect width="300" height="360" fill="#101020"/>
+<circle cx="40" cy="56" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="78" r="1.4" fill="#3a3a5c"/>
+<circle cx="54" cy="318" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="306" r="1.4" fill="#3a3a5c"/>
+<circle cx="24" cy="196" r="1.2" fill="#2c2c48"/><circle cx="280" cy="230" r="1.2" fill="#2c2c48"/>
+<!-- дуб: ветвь над ларцом -->
+<g stroke="#3a3a5c" stroke-width="2.2" fill="none" stroke-linecap="round">
+  <path d="M30 52 C 90 64, 150 58, 150 66"/>
+  <path d="M270 44 C 220 58, 175 62, 150 66"/>
+</g>
+<g fill="none" stroke="#3a3a5c" stroke-width="1.6">
+  <ellipse cx="70" cy="52" rx="14" ry="6" transform="rotate(-10 70 52)"/>
+  <ellipse cx="112" cy="58" rx="12" ry="5" transform="rotate(-4 112 58)"/>
+  <ellipse cx="190" cy="56" rx="13" ry="5.5" transform="rotate(7 190 56)"/>
+  <ellipse cx="232" cy="48" rx="12" ry="5" transform="rotate(12 232 48)"/>
+</g>
+<!-- ларец (контур — ларец не отлит) -->
+<g stroke="#3a3a5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6">
+  <rect x="70" y="90" width="160" height="200" rx="10"/>
+  <path d="M70 128 h160"/>
+</g>
+<!-- золотой замок на крышке -->
+<rect x="140" y="118" width="20" height="16" rx="4" fill="none" stroke="var(--gold)" stroke-width="2"/>
+<!-- заяц -->
+<g stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="98" y="150" width="104" height="118" rx="8"/>
+  <path d="M112 150 q-5 -16 5 -21 q6 9 6 21"/>
+  <path d="M126 150 q-3 -13 5 -17 q4 7 4 17"/>
+</g>
+<!-- утка -->
+<g stroke="var(--eye)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="122" y="176" width="56" height="72" rx="8"/>
+  <path d="M122 190 l-11 4 l11 4"/>
+</g>
+<!-- яйцо -->
+<ellipse cx="150" cy="224" rx="17" ry="24" fill="none" stroke="var(--gold)" stroke-width="2"/>
+<!-- игла -->
+<path d="M150 202 v44" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/>
+<ellipse cx="150" cy="202" rx="3.4" ry="2.4" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<!-- подписи слоёв -->
+<g font-family="PT Sans, Arial, sans-serif" font-size="11" fill="var(--muted)">
+  <text x="10" y="104">ларец</text><path d="M44 100 H66" stroke="#3a3a5c" stroke-width="1"/>
+  <text x="10" y="162">заяц</text><path d="M38 158 H94" stroke="#3a3a5c" stroke-width="1"/>
+  <text x="10" y="192">утка</text><path d="M34 188 H118" stroke="#3a3a5c" stroke-width="1"/>
+  <text x="10" y="228">яйцо</text><path d="M34 224 H129" stroke="#3a3a5c" stroke-width="1"/>
+  <text x="10" y="256">игла</text><path d="M32 252 H144" stroke="#3a3a5c" stroke-width="1"/>
+</g>
+<!-- земля -->
+<path d="M0 360 L0 344 Q60 336 110 344 T220 340 T300 346 L300 360 Z" fill="#0d0d18"/>
+</svg>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 9 l2 -4 h12 l2 4" stroke-linejoin="round"/><rect x="10.5" y="12" width="3" height="4" rx="1"/></svg>
+            <span><span class="what">Ларец</span> — <span class="why">Proxmox Backup Server: datastore с дедупликацией</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><path d="M6 20 L17 9 M17 9 l2 2 l2 -5 l-5 2 Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Игла</span> — <span class="why">точка восстановления: копия ценна, только если поднимается</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M12 3 C16 7 18 11 18 14 a6 6 0 0 1 -12 0 C6 11 8 7 12 3 Z" stroke-linejoin="round"/></svg>
+            <span><span class="what">Яйцо</span> — <span class="why">офлайн-копия вне гипервизора, вторая нога 3-2-1</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="1.6"><circle cx="8" cy="10" r="4"/><path d="M12 10 h8 M16 10 v4 M20 10 v3" stroke-linecap="round"/></svg>
+            <span><span class="what">Смерть на конце иглы</span> — <span class="why">Vault: секреты, без которых копии немы</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Кощей</h1>
+      <p class="subline">Смерть на конце иглы &middot; <b>PBS</b> &middot; <b>Vault</b> &middot; бэкапы вне гипервизора &middot; ларец не отлит &middot; <span class="fm">PANTHEON.md</span></p>
+      <p class="lead">В сказках Кощей — тот, кого нельзя взять силой: смерть его спрятана на конце иглы, игла — в яйце, яйцо — в утке, утка — в зайце, заяц — в ларце на дубе. Сила не в могучести, а в том, что ядро хранится <b>отдельно от тела</b>.</p>
+
+      <p class="lead">Инфраструктура называет это 3-2-1: три копии, два носителя, одна — вне дома. Кощей не про то, чтобы ничего не ломалось, — он про то, что после поломки мир собирается заново. Тело гипервизора может пасть, как храм Арконы: роль остаётся записанной на Рода.</p>
+
+      <p class="turn">…и хранитель становится страховкой смелости</p>
+
+      <p class="lead">В пантеоне лаборатории Кощей — хранитель того, что не умирает: копии вне гипервизора и секреты, без которых остальные копии немы. Лаборатория без бэкапа боится собственных экспериментов; с Кощеем сломанное — не трагедия, а откат, и смелость становится дешёвой. Ларца ещё нет: тело под PBS не закуплено. Первая игла уже есть — <b>бэкап-задание Proxmox на отдельный диск</b>, а truth сети Род хранит, Кощей — ключ к ней.</p>
+
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-koschei">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="koschei-note">Пока ларец не отлит — страж копий отвечает памятью о них: закрой пункты чек-листа, и Кощей проснётся.</p>
+
+      <section class="panel fade">
+        <h2>Смерть на конце иглы: уровни хранения</h2>
+        <p class="ph">Вложенность из сказки ложится на 3-2-1 один в один: каждый слой дальше от оригинала и труднее до него добраться — тем дольше живёт копия.</p>
+        <svg viewBox="0 0 640 520" role="img" aria-label="Уровни хранения: от живых данных до секретов" style="width:100%;height:auto">
+          <g font-family="PT Sans, Arial, sans-serif">
+            <rect x="40" y="14" width="560" height="64" rx="12" fill="#191927" stroke="var(--blue)"/>
+            <text x="66" y="40" fill="var(--ink)" font-size="15" font-weight="700">Мир</text>
+            <text x="66" y="59" fill="var(--muted)" font-size="12">живые данные: ВМ, конфиги, документация</text>
+            <text x="574" y="42" fill="var(--muted)" font-size="12" text-anchor="end">Proxmox · гипервизор</text>
+            <path d="M320 82 v24" stroke="var(--gold)" stroke-width="2.4"/>
+            <path d="M312 102 h16 l-8 10 Z" fill="var(--gold)"/>
+
+            <rect x="64" y="122" width="512" height="64" rx="12" fill="rgba(212,167,60,.08)" stroke="var(--gold)"/>
+            <text x="90" y="148" fill="var(--ink)" font-size="15" font-weight="700">Ларец</text>
+            <text x="90" y="167" fill="var(--muted)" font-size="12">ежедневные копии ВМ: snapshot, сжатие zstd, dedup + prune</text>
+            <text x="574" y="150" fill="var(--muted)" font-size="12" text-anchor="end">PBS datastore</text>
+            <path d="M320 190 v24" stroke="var(--gold)" stroke-width="2.4"/>
+            <path d="M312 210 h16 l-8 10 Z" fill="var(--gold)"/>
+
+            <rect x="88" y="230" width="464" height="64" rx="12" fill="#191927" stroke="var(--muted)"/>
+            <text x="114" y="256" fill="var(--ink)" font-size="15" font-weight="700">Заяц</text>
+            <text x="114" y="275" fill="var(--muted)" font-size="12">вторая копия на другом диске: зеркальный рейд, свой носитель</text>
+            <text x="574" y="258" fill="var(--muted)" font-size="12" text-anchor="end">второй диск</text>
+            <path d="M320 298 v24" stroke="var(--gold)" stroke-width="2.4"/>
+            <path d="M312 318 h16 l-8 10 Z" fill="var(--gold)"/>
+
+            <rect x="112" y="338" width="416" height="64" rx="12" fill="#191927" stroke="var(--eye)"/>
+            <text x="138" y="364" fill="var(--ink)" font-size="15" font-weight="700">Утка</text>
+            <text x="138" y="383" fill="var(--muted)" font-size="12">офлайн-копия на внешнем диске, вне корпуса, раз в месяц</text>
+            <text x="574" y="366" fill="var(--muted)" font-size="12" text-anchor="end">внешний носитель</text>
+            <path d="M320 406 v24" stroke="var(--gold)" stroke-width="2.4"/>
+            <path d="M312 426 h16 l-8 10 Z" fill="var(--gold)"/>
+
+            <rect x="136" y="446" width="368" height="58" rx="12" fill="rgba(63,191,111,.07)" stroke="var(--ok)"/>
+            <g transform="translate(154,460)">
+              <path d="M0 16 L26 26 M26 26 l3 -3 l2 -8 l-8 2 Z" fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text x="196" y="470" fill="var(--ink)" font-size="15" font-weight="700">Игла</text>
+            <text x="196" y="489" fill="var(--muted)" font-size="12">секреты и пароли в Vault: без них копия нема</text>
+            <text x="574" y="474" fill="var(--muted)" font-size="12" text-anchor="end">Vault</text>
+          </g>
+        </svg>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l4 3" stroke-linecap="round"/></svg>
+          <span><b>Копия рядом с оригиналом — не копия.</b> Если хранилище бэкапов сидит на том же гипервизоре или в том же корпусе, что живые данные, один отказ сжирает всё сразу. Тело Кощея — отдельное железо: это не роскошь, а смысл роли.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что хранит Кощей</h2>
+        <p class="ph">Оба формата Родовой правды: бинарные копии — для скорости, экспорты — для переносимости.</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Что</th><th>Как</th><th>Куда</th><th>Когда</th></tr></thead>
+            <tbody>
+              <tr><td><code>ВМ Proxmox</code></td><td>vzdump / PBS, snapshot, сжатие zstd</td><td>datastore PBS</td><td>ежедневно по расписанию</td></tr>
+              <tr><td><code>Конфиги Микротиков</code></td><td><code>/export</code> → файл .rsc</td><td>Род + копия у Кощея</td><td>при каждом изменении</td></tr>
+              <tr><td><code>Конфиг Переправы</code></td><td>фирменный бэкап коммутатора</td><td>Род + копия у Кощея</td><td>после каждой правки</td></tr>
+              <tr><td><code>Документация пантеона</code></td><td>git-коммит</td><td>Род → зеркало</td><td>при каждом изменении</td></tr>
+              <tr><td><code>Секреты и пароли</code></td><td>Vault kv</td><td>Vault</td><td>по мере появления</td></tr>
+              <tr><td><code>Базы данных</code></td><td>дамп до бэкапа ВМ</td><td>вместе с ВМ или отдельно</td><td>перед ежедневным заданием</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Команды</h2>
+        <p class="ph">Минимум, который открывает роль: копия снимается по расписанию, политика удержания не даёт datastore разбухнуть, восстановление отработано руками.</p>
+        <p class="lbl">Proxmox: задание бэкапа</p>
+<code class="blk"><span class="cm"># через GUI: Datacenter → Backup → Add</span>
+<span class="cm"># storage=pbs, schedule=daily, mode=snapshot, compression=zstd</span>
+<span class="cm"># или разово из консоли:</span>
+vzdump 101 --storage pbs --mode snapshot --compress zstd</code>
+
+        <p class="lbl">PBS: политика удержания копий</p>
+<code class="blk"><span class="cm"># держать 7 дневных и 4 недельных копий — datastore не пухнет</span>
+proxmox-backup-client prune --keep-daily 7 --keep-weekly 4 \
+    --repository user@pbs:&lt;datastore&gt;</code>
+
+        <p class="lbl">Проверка восстановления</p>
+<code class="blk"><span class="cm"># поднять копию ВМ 101 как новую 201 — и убедиться, что живёт</span>
+qm restore &lt;архив-vzdump&gt;.zst 201 --storage local-lvm</code>
+
+        <p class="lbl">Vault: секреты — Кощею, не в git</p>
+<code class="blk"><span class="cm"># положить секрет</span>
+vault kv put secret/mikrotik/perun admin-pass=&lt;пароль&gt;
+<span class="cm"># прочитать</span>
+vault kv get secret/mikrotik/perun</code>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 3 L22 20 H2 Z" stroke-linejoin="round"/><path d="M12 10 v5" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2"/></svg>
+          <span><b>Не проверенная копия — не копия.</b> Раз в месяц — «день Кощея»: поднять одну ВМ из бэкапа, убедиться, что живёт, записать время восстановления. Надежда — не страховка.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M21 12v3" stroke-linecap="round"/></svg>
+          <span><b>Секреты отдельно от копий.</b> В Vault — пароли железок и ключи; в git они не попадают никогда. Род хранит правду сети, Кощей — ключ к ней: копия конфига без пароля — сундук без замка, замок без сундука.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От первой иглы до полного 3-2-1.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Бэкап-задание Proxmox на отдельный диск — не тот, где живут ВМ. Экспорты Микротиков и Переправы на Рода. Секреты — в зашифрованном архиве вне репозитория. Чек-лист ниже — рабочая метрика фазы.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; тело Кощея</h4><p>Отдельное железо под PBS — б/у мини-ПК или NAS. Приоритет выше Святовита: авария без копий дороже аварии без второго шлюза. Дедупликация и prune, чтобы datastore не разрастался.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; 3-2-1 целиком</h4><p>Офлайн-копия на внешний диск, вне корпуса. «День Кощея» — ежемесячный тест восстановления — в календарь. После этого эксперименты в лабе становятся официально разрешёнными: откат всегда дешевле страха.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Кощея</h2>
+        <p class="ph">План хранителя. Ларец не отлит — пункты ждут, отмечать можно вперёд.</p>
+        <p class="count" id="koschei-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="koshchei-backup-checklist">
+          <li data-k="1"><span class="box"></span><span class="t">Бэкап-задание Proxmox включено, а не «по памяти»<span class="s">иначе первого отказа копий не окажется вовсе</span></span></li>
+          <li data-k="2"><span class="box"></span><span class="t">Хранилище бэкапов — не тот же диск и не тот же гипервизор, что живые данные<span class="s">иначе умрут вместе — иллюзия вместо копии</span></span></li>
+          <li data-k="3"><span class="box"></span><span class="t">PBS настроен: дедупликация и prune (держать N дней)<span class="s">иначе datastore переполнится и копии молча прекратятся</span></span></li>
+          <li data-k="4"><span class="box"></span><span class="t">Тест восстановления хотя бы одной ВМ пройден руками<span class="s">копия, которую не поднимали, — не страховка</span></span></li>
+          <li data-k="5"><span class="box"></span><span class="t">Конфиги Микротиков имеют копию вне Рода — у Кощея<span class="s">правду у одних ворот не храним</span></span></li>
+          <li data-k="6"><span class="box"></span><span class="t">gs108e.cfg дублирован вне Рода<span class="s">фирменный бэкап Переправы — единственный полный формат; его копия живёт не в git</span></span></li>
+          <li data-k="7"><span class="box"></span><span class="t">Секреты в Vault, не в git и не открытым текстом<span class="s">иначе Род раздаёт ключи всем, кто читает репозиторий</span></span></li>
+          <li data-k="8"><span class="box"></span><span class="t">Офлайн-копия на внешнем носителе, вне корпуса<span class="s">вторая нога 3-2-1: страховка от пожара корпуса</span></span></li>
+          <li data-k="9"><span class="box"></span><span class="t">«День Кощея» стоит в календаре: раз в месяц — тест восстановления<span class="s">привычка вместо надежды</span></span></li>
+          <li data-k="10"><span class="box"></span><span class="t">Очередь закупок: Кощей выше Святовита<span class="s">сначала то, что спасает всё, потом то, что изолирует ветку</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Кощей — хранитель того, что не умирает. Копия, которую ни разу не разворачивали, — не страховка, а надежда. Когда тело прибудет — сюда ляжет живая проба datastore: <span class="fm">proxmox-backup-client</span> и <span class="fm">vault kv get</span>.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; бэкапы и секреты &middot; 31.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "creatures.html";
+  });
+
+  var note = document.getElementById("koschei-note");
+  var btn = document.getElementById("check-koschei");
+  var list = document.getElementById("koshchei-backup-checklist");
+  var count = document.getElementById("koschei-count");
+  var KEY = "koshchei-backup-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+  function migrate(v){ if (Array.isArray(v)) { var o = {}; v.forEach(function(id){ o[id] = true; }); return o; } return v || {}; }
+  function countDone(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      if (st[li.dataset.k]) n++;
+    });
+    return n;
+  }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  btn.addEventListener("click", function(){
+    var n = countDone(), total = list.children.length;
+    if (n === 0) {
+      note.className = "note";
+      note.textContent = "Кощей молчит: ни один пункт не закрыт. Копий нет — или память о них пуста. Ларец не отлит.";
+    } else if (n < total) {
+      note.className = "note warn";
+      note.textContent = "Кощей дремлет: " + n + " из " + total + " пунктов закрыто. Часть игл найдена, часть ещё спрятана.";
+    } else {
+      note.className = "note ok";
+      note.textContent = "Кощей бодрствует: все " + total + " пунктов закрыты. Смерть на конце иглы — мир соберётся заново.";
+    }
+  });
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

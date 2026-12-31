@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вышень — Верховный оркестратор · k3s</title>
+<style>
+:root{
+  --bg:#0d0d15; --panel:#14141f; --panel2:#101019; --inner:#181824;
+  --border:#262637; --border-soft:#22222f;
+  --gold:#e8c063; --gold-dim:#b39249; --orange:#e0813f;
+  --text:#c9c9d6; --muted:#8b8b9e; --faint:#6a6a7c;
+  --blue:#3b82f6; --green:#7bc47f; --red:#e05c5c;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:15px; line-height:1.65;
+}
+a{color:var(--gold); text-decoration:none;}
+a:hover{text-decoration:underline;}
+code,pre{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;}
+
+/* ── крошки ── */
+.crumbs{
+  padding:18px 40px 10px; font-size:13px; color:var(--muted);
+}
+.crumbs a{color:var(--muted);}
+.crumbs a:hover{color:var(--gold);}
+.crumbs .here{color:var(--gold);}
+
+/* ── сетка ── */
+.wrap{max-width:1120px; margin:0 auto; padding:14px 40px 60px;
+  display:grid; grid-template-columns:320px 1fr; gap:44px; align-items:start;}
+@media(max-width:860px){.wrap{grid-template-columns:1fr; padding:14px 20px 40px;} .crumbs{padding:14px 20px 6px;}}
+
+/* ── левая колонка ── */
+.side{display:flex; flex-direction:column; gap:22px; position:sticky; top:16px;}
+.panel{background:var(--panel); border:1px solid var(--border-soft); border-radius:14px; padding:22px;}
+.figure{display:flex; flex-direction:column; align-items:center; text-align:center;}
+.orb{
+  width:96px; height:96px; border-radius:50%;
+  border:1.5px solid var(--gold-dim); display:flex; align-items:center; justify-content:center;
+  margin-bottom:20px; background:radial-gradient(circle at 50% 35%, #1b1b2a, #10101a);
+}
+.terminal{
+  width:100%; background:#12141f; border:1px solid #23273a; border-radius:10px;
+  padding:14px 16px; font-size:11.5px; line-height:1.75; text-align:left; white-space:pre;
+  color:#9aa3b8; overflow-x:auto;
+}
+.terminal .c{color:#5a627a;}
+.terminal .g{color:#7bc47f;}
+.terminal .r{color:#e05c5c;}
+.terminal .y{color:#e8c063;}
+.terminal .b{color:#6aa7e8;}
+.figcap{margin-top:14px; font-size:12.5px; color:var(--muted); font-style:italic; line-height:1.6;}
+.figcap b{color:var(--gold); font-style:normal;}
+
+.attr-label{font-size:11px; letter-spacing:2.5px; color:var(--faint); text-transform:uppercase; margin-bottom:16px;}
+.attr{display:flex; gap:12px; padding:9px 0; align-items:flex-start; border-top:1px solid #1e1e2c;}
+.attr:first-of-type{border-top:none;}
+.attr .ic{flex:none; width:16px; color:var(--gold-dim); font-size:13px; line-height:1.5;}
+.attr .tx{font-size:13.5px; color:var(--muted); line-height:1.5;}
+.attr .tx b{color:var(--gold); font-weight:600;}
+
+/* ── правая колонка ── */
+.main h1{
+  font-family:Georgia,"Times New Roman",serif; color:var(--gold);
+  font-size:46px; font-weight:400; letter-spacing:1px; margin-bottom:8px;
+}
+.subline{font-size:13px; color:var(--muted); margin-bottom:26px;}
+.subline b{color:var(--gold); font-weight:600;}
+.subline code{color:#8fa3c8;}
+.main p{margin-bottom:16px; color:var(--text);}
+.turn{
+  color:var(--orange); font-weight:700; letter-spacing:1.5px; font-size:13px;
+  text-transform:uppercase; margin:28px 0 16px;
+}
+.btnrow{display:flex; gap:14px; margin:26px 0 10px; flex-wrap:wrap;}
+.btn{border:none; border-radius:8px; padding:12px 22px; font-size:14px; cursor:pointer;}
+.btn-primary{background:var(--blue); color:#fff;}
+.btn-primary:hover{background:#2f6ee0;}
+.btn-ghost{background:transparent; color:#d5d5e2; border:1px solid #3a3a4d;}
+.btn-ghost:hover{border-color:var(--gold-dim); color:var(--gold);}
+.btn[disabled]{opacity:.55; cursor:default;}
+.btn-note{font-size:12.5px; color:var(--faint); margin-bottom:6px;}
+#spiritNote{font-size:13.5px; margin:6px 0 4px; color:var(--muted);}
+#spiritNote.ok{color:var(--green);}
+#spiritNote.warn{color:var(--orange);}
+#spiritNote.bad{color:var(--red);}
+
+/* ── панели-секции ── */
+.panel-h{margin:34px 0 18px;}
+.panel-h h2{font-family:Georgia,serif; color:#f0ede4; font-size:24px; font-weight:400; margin-bottom:6px;}
+.panel-h .lede{font-size:13.5px; color:var(--muted);}
+.steps{margin-top:20px;}
+.step{display:grid; grid-template-columns:34px 1fr; gap:16px; padding:14px 0; border-top:1px dashed #26263a;}
+.step:first-child{border-top:none;}
+.step .n{
+  width:30px; height:30px; border-radius:50%; border:1px solid var(--gold-dim);
+  color:var(--gold); display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-family:Georgia,serif;
+}
+.step .t b{display:block; color:#f0ede4; font-size:15px; margin-bottom:3px;}
+.step .t .d{font-size:13.5px; color:var(--muted);}
+.step .t code{color:#8fa3c8; font-size:12.5px;}
+
+.flow{display:flex; align-items:stretch; gap:12px; margin-top:22px; flex-wrap:wrap;}
+.fnode{flex:1 1 150px; background:var(--inner); border:1px solid #2a2a3d; border-radius:10px; padding:14px 16px; text-align:center;}
+.fnode b{display:block; color:var(--gold); font-size:14px; margin-bottom:4px;}
+.fnode span{font-size:12.5px; color:var(--muted); line-height:1.5;}
+.farrow{align-self:center; color:var(--gold-dim); font-size:18px;}
+.flowrule{margin-top:18px; padding-top:14px; border-top:1px dashed #26263a; text-align:center; font-size:13px; color:var(--muted); font-style:italic;}
+.flowrule b{color:var(--gold); font-style:normal;}
+
+/* ── свитки ── */
+.scroll{margin-top:18px;}
+.scrollcap{font-size:12px; letter-spacing:1.5px; color:var(--faint); text-transform:uppercase; margin-bottom:8px;}
+.scrollcap b{color:var(--gold); letter-spacing:0; text-transform:none; font-size:13.5px;}
+pre.code{
+  background:#12141f; border:1px solid #23273a; border-radius:10px;
+  padding:16px 18px; font-size:12.5px; line-height:1.7; overflow-x:auto;
+  color:#aeb6c9; white-space:pre;
+}
+pre.code .g{color:#7bc47f;} pre.code .y{color:#e8c063;} pre.code .c{color:#5a627a;} pre.code .r{color:#e05c5c;}
+
+/* ── предостережения ── */
+.warn{background:#1c1410; border-left:3px solid var(--orange); border-radius:0 10px 10px 0;
+  padding:14px 18px; margin-top:14px;}
+.warn b{color:var(--orange); display:block; margin-bottom:4px; font-size:14.5px;}
+.warn p{font-size:13.5px; color:var(--muted); margin:0;}
+
+/* ── фазы ── */
+.phase{display:grid; grid-template-columns:120px 1fr; gap:18px; padding:16px 0; border-top:1px dashed #26263a;}
+.phase:first-of-type{border-top:none;}
+.phase .ph{font-family:Georgia,serif; color:var(--gold); font-size:15px; line-height:1.5;}
+.phase .ph small{display:block; color:var(--faint); font-family:inherit; font-size:12px; font-style:italic;}
+.phase .pt b{color:#f0ede4; font-size:14.5px;}
+.phase .pt .d{font-size:13.5px; color:var(--muted);}
+
+/* ── чек-лист ── */
+.check{display:flex; gap:12px; align-items:flex-start; padding:9px 0; border-top:1px solid #1e1e2c; cursor:pointer;}
+.check:first-of-type{border-top:none;}
+.check input{margin-top:4px; accent-color:var(--gold); width:15px; height:15px; cursor:pointer;}
+.check span{font-size:13.5px; color:var(--muted);}
+.check input:checked + span{color:#9d9dae; text-decoration:line-through; text-decoration-color:#4a4a5c;}
+.checkcount{margin-top:14px; font-size:13px; color:var(--gold);}
+
+footer{
+  margin-top:60px; padding:20px 40px; border-top:1px solid var(--border-soft);
+  font-size:12.5px; color:var(--faint); letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+
+<div class="crumbs">
+  <a href="pantheon.html">Пантеон</a> → <a href="pantheon.html#forge">Кузня</a> → <span class="here">Вышень</span>
+</div>
+
+<div class="wrap">
+
+  <!-- ЛЕВАЯ КОЛОНКА -->
+  <div class="side">
+
+    <div class="panel figure">
+      <div class="orb">
+        <svg width="54" height="54" viewBox="0 0 54 54" fill="none">
+          <g stroke="#e8c063" stroke-width="1.6" fill="none">
+            <circle cx="27" cy="12" r="4"/>
+            <circle cx="13" cy="38" r="4"/>
+            <circle cx="27" cy="38" r="4"/>
+            <circle cx="41" cy="38" r="4"/>
+            <path d="M27 16 L13 34 M27 16 L27 34 M27 16 L41 34"/>
+          </g>
+          <g fill="#e8c063" font-size="7" text-anchor="middle" font-family="Georgia">
+            <text x="27" y="14.5">В</text>
+          </g>
+        </svg>
+      </div>
+      <div class="terminal"><span class="c">$</span> kubectl get nodes
+<span class="y">NAME     STATUS   ROLES     AGE</span>
+k3s-01   <span class="g">Ready</span>    control   42d
+k3s-02   <span class="g">Ready</span>    worker    42d
+<span class="c">$</span> kubectl get pods -A
+argus    <span class="g">Running</span>  1/1
+loki     <span class="g">Running</span>  1/1
+surya    <span class="g">Running</span>  1/1
+velas    <span class="r">CrashLoopBackOff</span>  3/3
+<span class="c">$</span> kubectl logs velas --tail 5
+<span class="b">panic: bucket not found</span></div>
+      <div class="figcap">Это репетиция, а не сегодняшний день: боги пантеона пока живут на обычных ВМ, Вышень ждёт своего часа. <b>Вышень</b> — власть над подами.</div>
+    </div>
+
+    <div class="panel">
+      <div class="attr-label">Атрибуты</div>
+      <div class="attr"><div class="ic">✦</div><div class="tx"><b>Власть</b> — kubectl: сказать слово, и под родится</div></div>
+      <div class="attr"><div class="ic">◈</div><div class="tx"><b>Трон</b> — Kubernetes API, порт <code>6443</code>: единственная дверь к подам</div></div>
+      <div class="attr"><div class="ic">❖</div><div class="tx"><b>Память</b> — встроенный etcd: хранит желания богов</div></div>
+      <div class="attr"><div class="ic">⇄</div><div class="tx"><b>Рука</b> — kubelet на каждом узле: исполняет волю</div></div>
+      <div class="attr"><div class="ic">✓</div><div class="tx"><b>Здравие</b> — <code>/livez</code>: узлы готовы</div></div>
+    </div>
+
+  </div>
+
+  <!-- ПРАВАЯ КОЛОНКА -->
+  <div class="main">
+    <h1>Вышень</h1>
+    <div class="subline">Верховный оркестратор <b>k3s</b> · <code>:6443</code> · Kubernetes API · PANTHEON.md</div>
+
+    <p>Вышень — бог неба, самый высокий из рода. В лаборатории — k3s: лёгкий Kubernetes, на котором живут поды. Аргус считает, Локи хранит, Сурья рисует — но всё это где-то должно стоять. Вышень — тот, кто решает, где именно.</p>
+    <p>Трон — API на порту <code>6443</code>: единственная дверь, через которую поды слышат слово. Сказано <b>kubectl apply</b> — и под рождается на узле. Погиб под — Вышень поднимает нового. В этом его власть: не делать самому, а распоряжаться, кем стоять и где.</p>
+    <p>k3s, а не «большой» Kubernetes, — потому что в домашней лаборатории ценен каждый байт: один бинарник, одна системная служба, встроенный etcd. Полноценная власть в малом весе.</p>
+
+    <div class="turn">…И поды обретают землю</div>
+
+    <p>Вышень ничего не исполняет сам — он только решает. kubelet на каждом узле — его рука, etcd — его память, scheduler — его воля. Пока боги пантеона живут на обычных ВМ, Вышень ждёт своего часа; но трон уже вписан в карту: порт 6443, проверка духа — <code>/livez</code>.</p>
+    <p>Лаборатория без оркестратора — дом без распорядителя: вещи есть, а порядка нет. Один манифест — и любой бог заселён, переехал или возрождён после падения узла.</p>
+
+    <div class="btnrow">
+      <button class="btn btn-ghost" id="spiritBtn" data-url="https://k3s.home:6443/livez" onclick="checkSpirit(this)">✓ Проверить духа</button>
+    </div>
+    <div class="btn-note">Проверка стучится в https://k3s.home:6443/livez — пока адрес не вписан, скажет честно.</div>
+    <div id="spiritNote"></div>
+
+    <!-- Путь пода -->
+    <div class="panel-h">
+      <h2>Путь пода</h2>
+      <div class="lede">Под не появляется сам — ему приносят слово. Путь — три шага от строки к узлу.</div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="t"><b>Манифест</b><div class="d">Человек пишет YAML: что хочет видеть в доме.</div></div></div>
+        <div class="step"><div class="n">2</div><div class="t"><b>Вышень принимает</b><div class="d">apiserver валидирует слово и хранит его в памяти — etcd.</div></div></div>
+        <div class="step"><div class="n">3</div><div class="t"><b>Узел исполняет</b><div class="d">kubelet на узле поднимает под и держит его живым.</div></div></div>
+      </div>
+      <div class="flow">
+        <div class="fnode"><b>Манифест</b><span>YAML: образ, метки, ресурсы</span></div>
+        <div class="farrow">→</div>
+        <div class="fnode"><b>Вышень</b><span>apiserver: принял, записал в etcd</span></div>
+        <div class="farrow">→</div>
+        <div class="fnode"><b>Узел</b><span>kubelet: под бежит и живёт</span></div>
+      </div>
+      <div class="flowrule">правило пода: описывает человек, принимает — <b>Вышень</b>, исполняет — узел</div>
+    </div>
+
+    <!-- Свитки -->
+    <div class="panel-h">
+      <h2>Свитки</h2>
+      <div class="lede">Три свитка на выбор: проба трона, слово творения и спасение памяти.</div>
+
+      <div class="scroll">
+        <div class="scrollcap">Свиток первый · <b>проба трона</b></div>
+        <pre class="code"><span class="c"># узлы и их здоровье</span>
+kubectl get nodes -o wide
+
+<span class="c"># трон отвечает руками</span>
+curl -k https://k3s.home:6443/livez
+
+<span class="c"># 401 — это тоже жизнь: трон отвечает,</span>
+<span class="c"># но требует пропуск (RBAC)</span></pre>
+      </div>
+
+      <div class="scroll">
+        <div class="scrollcap">Свиток второй · <b>слово творения</b></div>
+        <pre class="code">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: <span class="y">sputnik</span>
+  labels:
+    <span class="y">god: vyshen</span>
+spec:
+  replicas: <span class="g">2</span>
+  selector:
+    matchLabels: { app: sputnik }
+  template:
+    metadata:
+      labels: { app: sputnik }
+    spec:
+      containers:
+        - name: sputnik
+          image: nginx:alpine
+          ports: [ { containerPort: <span class="g">80</span> } ]</pre>
+      </div>
+
+      <div class="scroll">
+        <div class="scrollcap">Свиток третий · <b>спасение памяти</b></div>
+        <pre class="code"><span class="c"># снять срез памяти трона</span>
+k3s etcd-snapshot save --name <span class="y">daily</span>
+
+<span class="c"># по расписанию — в Кощея: копия снапшота</span>
+<span class="c"># уходит из узла, иначе память умрёт вместе с узлом</span></pre>
+      </div>
+    </div>
+
+    <!-- Предостережения -->
+    <div class="panel-h">
+      <h2>Предостережения</h2>
+
+      <div class="warn"><b>Трон не светят наружу</b>
+      <p>6443 — дверь изнутри дома: через WireGuard или CHR. Наружу — никогда: тому, кто войдёт в API, достанется власть над всеми подами.</p></div>
+
+      <div class="warn"><b>Память требует Кощея</b>
+      <p>etcd — единственная память трона. Без снапшота смерть узла означает смерть всех подов и их желаний. Снимки по расписанию, копия — за пределами узла.</p></div>
+
+      <div class="warn"><b>Один узел — одна истина</b>
+      <p>Пока k3s стоит на одиночной ВМ, она — единственная точка отказа всех подов. Прежде чем переносить туда богов, пусть будет второй узел или честное понимание цены.</p></div>
+
+      <div class="warn"><b>Меньше токенов — меньше бед</b>
+      <p>Не раздавать cluster-admin. Каждому просителю — своя роль: Аргусу право смотреть метрики, Хранителю — склад, а не всё сразу. RBAC — это и есть порядок при дворе.</p></div>
+
+      <div class="warn"><b>Вышень не заменяет богов</b>
+      <p>Поды — способ жить рядом, а не обязанность. Всё, что спокойно живёт на ВМ (Prometheus, Grafana, Loki), не тащат в k3s ради моды: переезд — это новый слой ответственности, а не удобство.</p></div>
+    </div>
+
+    <!-- Путь восхождения -->
+    <div class="panel-h">
+      <h2>Путь восхождения</h2>
+      <div class="lede">Вышень пока ждёт: боги живут на ВМ. Но путь, когда придёт время, — четыре ступени.</div>
+      <div class="phase"><div class="ph">I<small>Установка</small></div><div class="pt"><b>Трон поднимается</b><div class="d">Одна ВМ, один бинарник: <code>curl -sfL https://get.k3s.io | sh -</code>. Служба жива — трон стоит.</div></div></div>
+      <div class="phase"><div class="ph">II<small>Слово</small></div><div class="pt"><b>Рука получает власть</b><div class="d">kubeconfig с узла на рабочую станцию, kubectl, автодополнение. Слово из любой точки дома.</div></div></div>
+      <div class="phase"><div class="ph">III<small>Поды</small></div><div class="pt"><b>Первые поселенцы</b><div class="d">Пробный сервис в манифесте: deployment, проверка перезапуска после гибели. Сначала гость, потом боги.</div></div></div>
+      <div class="phase"><div class="ph">IV<small>Зрение</small></div><div class="pt"><b>Аргус видит трон</b><div class="d">node-exporter и kube-state-metrics — метрики узлов и подов текут в Аргус, дашборд в Сурье.</div></div></div>
+    </div>
+
+    <!-- Чек-лист -->
+    <div class="panel-h">
+      <h2>Чек-лист восхождения</h2>
+      <div class="lede">Отметки сохраняются в браузере.</div>
+      <div class="steps" id="checklist">
+        <label class="check"><input type="checkbox"><span>ВМ под k3s готова: ресурсы, диск, имя узла</span></label>
+        <label class="check"><input type="checkbox"><span>k3s установлен, служба жива, узел Ready</span></label>
+        <label class="check"><input type="checkbox"><span>kubectl с рабочей станции отвечает</span></label>
+        <label class="check"><input type="checkbox"><span><code>/livez</code> отвечает: трон слышит</span></label>
+        <label class="check"><input type="checkbox"><span>kubeconfig спрятан в Род, не валяется в ~/.kube открытой</span></label>
+        <label class="check"><input type="checkbox"><span>etcd-snapshot по расписанию, копия вне узла</span></label>
+        <label class="check"><input type="checkbox"><span>Токены с RBAC: ни одного cluster-admin «на всякий случай»</span></label>
+        <label class="check"><input type="checkbox"><span>Пробный под поднят, перезапуск после гибели проверен</span></label>
+        <label class="check"><input type="checkbox"><span>6443 закрыт снаружи: только WireGuard/CHR</span></label>
+        <label class="check"><input type="checkbox"><span>data-url в карточке пантеона вписан в /livez</span></label>
+      </div>
+      <div class="checkcount" id="checkCount">Закрыто: 0 из 10</div>
+    </div>
+
+  </div>
+</div>
+
+<footer>PANTHEON.md · Вышень · 30.12.2026</footer>
+
+<script>
+async function checkSpirit(btn){
+  const url = btn.dataset.url;
+  const note = document.getElementById('spiritNote');
+  note.className = '';
+  if(!url || url === 'НЕ-ВПИСАН'){
+    note.textContent = 'Адрес не вписан — стучаться некуда.';
+    return;
+  }
+  btn.disabled = true;
+  note.textContent = 'Стучусь в трон ' + url + ' …';
+  try{
+    const r = await fetch(url, {cache:'no-store'});
+    if(r.status === 401 || r.status === 403){
+      note.className = 'ok';
+      note.textContent = 'Трон отвечает, но требует пропуск (' + r.status + ') — Вышень жив.';
+    } else if(r.ok){
+      note.className = 'ok';
+      note.textContent = 'Трон отвечает: ' + r.status + ' — Вышень жив.';
+    } else {
+      note.className = 'warn';
+      note.textContent = 'Трон отвечает неспокойно: ' + r.status + '.';
+    }
+  } catch(e){
+    try{
+      await fetch(url, {mode:'no-cors', cache:'no-store'});
+      note.className = 'ok';
+      note.textContent = 'Глухой звон дошёл — трон отвечает, Вышень жив (CORS не пускает услышать слова).';
+    } catch(e2){
+      note.className = 'bad';
+      note.textContent = 'Трон молчит — шлюз не отвечает.';
+    }
+  }
+  btn.disabled = false;
+}
+
+(function(){
+  const KEY = 'vyshen_checks';
+  const boxes = Array.from(document.querySelectorAll('#checklist input'));
+  let saved = [];
+  try{ saved = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){}
+  if(!Array.isArray(saved)) saved = [];
+  boxes.forEach((b,i)=>{ b.checked = saved.includes(i); b.addEventListener('change', save); });
+  function save(){
+    const on = boxes.map((b,i)=> b.checked ? i : -1).filter(i=>i>=0);
+    try{ localStorage.setItem(KEY, JSON.stringify(on)); }catch(e){}
+    update();
+  }
+  function update(){
+    const n = boxes.filter(b=>b.checked).length;
+    document.getElementById('checkCount').textContent = 'Закрыто: ' + n + ' из ' + boxes.length;
+  }
+  update();
+})();
+</script>
+</body>
+</html>

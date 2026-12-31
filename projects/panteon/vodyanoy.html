@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Водяной — Пантеон домашней лаборатории</title>
+<style>
+
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+  --gate:#9b84d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="creatures.html">Существа</a> &rarr; <span>Водяной</span></nav>
+
+  <div class="layout">
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Омут: тёмная вода, силуэт щуки, сундук на дне">
+<rect width="300" height="360" fill="#0a1220"/>
+<circle cx="46" cy="56" r="1.4" fill="#31435e"/><circle cx="258" cy="40" r="1.4" fill="#31435e"/>
+<circle cx="270" cy="140" r="1.2" fill="#27364e"/><circle cx="26" cy="120" r="1.2" fill="#27364e"/>
+<path d="M0 120 Q40 112 75 120 T150 120 T225 120 T300 120" stroke="#3f5c7a" stroke-width="2" fill="none"/>
+<path d="M0 132 Q40 124 75 132 T150 132 T225 132 T300 132" stroke="#2c4258" stroke-width="1.6" fill="none"/>
+<ellipse cx="150" cy="152" rx="46" ry="10" stroke="#3f5c7a" stroke-width="1.6" fill="none"/>
+<ellipse cx="150" cy="166" rx="70" ry="14" stroke="#2c4258" stroke-width="1.4" fill="none"/>
+<g stroke="#5d84a6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M96 202 Q140 188 190 202 Q176 216 150 218 Q118 218 96 202z"/>
+  <path d="M96 202 L82 192 M96 202 L82 212"/>
+  <circle cx="112" cy="200" r="1.6" fill="#5d84a6"/>
+</g>
+<circle cx="196" cy="242" r="3" stroke="#3f5c7a" stroke-width="1.4" fill="none"/>
+<circle cx="204" cy="256" r="2.2" stroke="#3f5c7a" stroke-width="1.2" fill="none"/>
+<circle cx="198" cy="270" r="1.6" stroke="#31435e" stroke-width="1.2" fill="none"/>
+<path d="M0 316 Q75 304 150 312 T300 310 V360 H0z" fill="#0d1a2c"/>
+<g stroke="var(--gold)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="118" y="262" width="64" height="40" rx="4"/>
+  <path d="M118 274h64"/>
+  <path d="M142 274v8h16v-8"/>
+</g>
+</svg>
+      </figure>
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><path d="M2 17c3-2 5-2 8 0s5 2 8 0 3-1 4-2M2 12c3-2 5-2 8 0s5 2 8 0 3-1 4-2" stroke-linecap="round"/></svg>
+            <span><span class="what">Омут</span> — <span class="why">объектное хранилище MinIO на k3s: вода глубока и не мелёт</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><path d="M3 12h13M13 7l5 5-5 5M19 5v14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Течение</span> — <span class="why">S3 API, порт 9000 (консоль — 9001): по умолчанию, если не переехали</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+            <span><span class="what">Донная тьма</span> — <span class="why">versioning и lifecycle: что старше срока, уходит на дно само</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M3 11l9-7 9 7M5 10v9h14v-9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Клад</span> — <span class="why">казна, которую дно пока не приняло: бакет для Велеса не найден</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h1>Водяной</h1>
+      <p class="subline">Владыка глубин &middot; <b>MinIO</b> &middot; <b>S3</b> &middot; порты <b>9000 / 9001</b> &middot; дно готово, казна не найдена &middot; <span class="fm">PANTHEON.md</span></p>
+      <p class="lead">Водяной — владыка глубин: он не держит то, что нужно каждый день, он держит <b>то, что редко всплывает</b>. В лаборатории это объектное хранилище MinIO на k3s (Вышень): донный слой, куда стекает всё, что старше срока.</p>
+
+      <p class="lead">Связь с Кощеем прямая: Кощей хранит копии рабочих дней, а Водяной — <b>дно</b>: архивные версии, устаревшие снапшоты, то, к чему не ходят по будням. Кто старше срока — тот ко дну. Но политика передачи ещё не написана, а казна самого Велеса не принята: когда Велес (pod <b>velas</b>) хотел сложить свой груз на дно, дно ответило <span class="fm">bucket not found</span> — и Велес лёг побитым в духах.</p>
+
+      <p class="turn">…казна ждёт своей глубины</p>
+
+      <p class="lead">Кнопка проверки дёргает живую пробу хранилища: если дно отвечает — строка зеленеет, и после этого остаётся завести бакет, чтобы Велес вернул казну.</p>
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-vodyanoy">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="vodyanoy-note">Дно хранит, но казну пока не приняло: бакета нет.</p>
+
+      <section class="panel fade">
+        <h2>Что лежит на дне</h2>
+        <p class="ph">Три груза, которые Водяной должен принять — один уже стучится.</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Груз</th><th>Что это</th><th>Как лежит</th></tr></thead>
+            <tbody>
+              <tr><td>Казна Велеса</td><td>бэкап-задание velas, что снимает копии на дно</td><td><code>bucket not found</code> — стучится, но бакета нет</td></tr>
+              <tr><td>Volumes Nextcloud</td><td>файлы, фото и базы облака — переезд из Docker-томов</td><td>план: перенести в MinIO на k3s</td></tr>
+              <tr><td>Архив Кощея</td><td>копии PBS, что старше срока хранения</td><td>политика передачи ещё не написана</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Путь казны ко дну</h2>
+        <p class="ph">Как груз должен ложиться, чтобы Велес перестал быть побитым.</p>
+        <div class="flow">
+          <div class="fnode"><b>Велес</b><span>pod velas снимает копию</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Течение</b><span>S3 API, порт 9000</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Бакет</b><span>именованная заводь на дне</span></div>
+        </div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 3l9 17H3l9-17z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke-linecap="round"/></svg>
+          <span><b>Прорва — не дно.</b> <code>bucket not found</code> значит: бакет не создан или у Велеса нет к нему доступа. Сначала заведи заводь и дай Велесу ключ — потом запускай pod: иначе он будет падать снова и снова.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От первой заводи до спокойного дна.</p>
+        <div class="phases p4">
+          <div class="phase"><h4>Фаза 1 &middot; заводь</h4><p>Бакет для Велеса создан, ключ выдан: <code>velas</code> перестаёт падать, казна легла на дно.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; переезд</h4><p>Volumes Nextcloud переносятся в MinIO: облако живёт из глубины, а не из локальных томов.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; течение</h4><p>Lifecycle-политика: что старше срока, уходит глубже само — Кощей отдаёт, Водяной принимает.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Водяного</h2>
+        <p class="ph">Путь дна к казне. Отмечается кликом, помнит браузер.</p>
+        <p class="count" id="vodyanoy-count">Закрыто: 0 из 8</p>
+        <ul class="check" id="vodyanoy-checklist">
+          <li data-k="v1"><span class="box"></span><span class="t">MinIO живёт на k3s и отвечает на healthcheck<span class="s">дно есть, вода не ушла</span></span></li>
+          <li data-k="v2"><span class="box"></span><span class="t">Бакет для Велеса создан<span class="s">заводь названа именем</span></span></li>
+          <li data-k="v3"><span class="box"></span><span class="t">Ключ и политика доступа у Велеса<span class="s">не всякому плавать на дне</span></span></li>
+          <li data-k="v4"><span class="box"></span><span class="t">Pod velas запускается без bucket not found<span class="s">Велес перестал быть побитым</span></span></li>
+          <li data-k="v5"><span class="box"></span><span class="t">Тестовая копия доложена на дно и читается обратно<span class="s">дно принимает и отдаёт</span></span></li>
+          <li data-k="v6"><span class="box"></span><span class="t">Versioning включён<span class="s">переписанное не теряется, а лежит слоем ниже</span></span></li>
+          <li data-k="v7"><span class="box"></span><span class="t">Volumes Nextcloud перенесены в MinIO<span class="s">облако живёт из глубины</span></span></li>
+          <li data-k="v8"><span class="box"></span><span class="t">Lifecycle-политика от Кощея описана<span class="s">что старше срока — само уходит ко дну</span></span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p>Водяной не суетится: дно принимает то, что редко всплывает. Когда появится заводь — сюда встанет и очередь из архива Кощея.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; владыка глубин &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  document.body.classList.add("pre");
+  var note = document.getElementById("vodyanoy-note");
+  var btn = document.getElementById("check-vodyanoy");
+  btn.addEventListener("click", function(){
+    note.classList.remove("ok","warn");
+    note.textContent = "Проба дна: minio.home:9000 …";
+    var done = function(ok, msg){ note.classList.add(ok ? "ok" : "warn"); note.textContent = msg; };
+    var to = setTimeout(function(){ done(false, "Дно молчит: minio.home:9000 не отвечает."); }, 2500);
+    fetch("http://minio.home:9000/minio/health/live", {mode:"no-cors", cache:"no-store"})
+      .then(function(){ clearTimeout(to); done(true, "Дно живо: minio.home:9000 отвечает — заводь для Велеса можно заводить."); })
+      .catch(function(){ clearTimeout(to); done(false, "Дно молчит: minio.home:9000 не отвечает — Велесу казну не отдать."); });
+  });
+  var list = document.getElementById("vodyanoy-checklist");
+  var count = document.getElementById("vodyanoy-count");
+  var KEY = "vodyanoy-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+  function migrate(v){ if (Array.isArray(v)) { var o = {}; v.forEach(function(id){ o[id] = true; }); return o; } return v || {}; }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из " + list.children.length;
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll(".fade").forEach(function(el){ el.classList.add("in"); });
+    document.body.classList.remove("pre");
+  }, 1500);
+})();
+</script>
+</body>
+</html>

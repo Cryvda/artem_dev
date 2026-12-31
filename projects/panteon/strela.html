@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стрела · Archer A64 — Пантеон домашней лаборатории</title>
+<style>
+/* ===== Пантеон: волот — общий каркас (шаблон Денницы) ===== */
+:root{
+  --bg:#0d1220; --panel:#141b2e; --panel2:#1a2338; --line:#2a3550;
+  --text:#e8ecf5; --muted:#9aa7c0; --gold:#d9a441; --gold-soft:#f0c979;
+  --green:#7fc98a; --red:#e08a8a; --code:#0a0e18;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 "PT Sans", "Segoe UI", Arial, sans-serif;
+}
+a{color:var(--gold-soft); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.25; margin:0 0 .5em}
+h1{font-size:1.9rem; color:var(--gold-soft)}
+h2{font-size:1.35rem; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:.35em; margin-top:1.6em}
+h3{font-size:1.08rem; color:var(--text)}
+
+/* шапка */
+header.top{
+  position:sticky; top:0; z-index:10;
+  background:rgba(13,18,32,.94); border-bottom:1px solid var(--line);
+  padding:.7em 1.2em;
+}
+header.top .name{font-size:1.15rem; font-weight:bold; color:var(--gold-soft)}
+header.top .crumbs{color:var(--muted); font-size:.85rem; margin-top:.15em}
+
+/* сетка */
+.layout{
+  max-width:1100px; margin:0 auto; padding:1.5em 1.2em 3em;
+  display:grid; grid-template-columns:360px 1fr; gap:2em;
+}
+@media (max-width:860px){ .layout{grid-template-columns:1fr} }
+
+/* левая колонка */
+.ledger{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.1em}
+.ledger h2{margin-top:0; border:none}
+.picture{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:1em; margin-bottom:1.1em}
+.attr{display:flex; gap:.7em; padding:.55em 0; border-top:1px dashed var(--line)}
+.attr:first-of-type{border-top:none}
+.attr .ic{font-size:1.25rem; line-height:1.4}
+.attr b{display:block; color:var(--gold-soft); font-size:.92rem}
+.attr span{color:var(--muted); font-size:.88rem}
+
+/* правая колонка */
+section.panel{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.2em 1.4em; margin-bottom:1.4em}
+p{margin:.6em 0}
+.bridge{color:var(--gold-soft); font-style:italic}
+table.facts{width:100%; border-collapse:collapse; margin:.8em 0; font-size:.95rem}
+table.facts td{border-top:1px solid var(--line); padding:.5em .4em; vertical-align:top}
+table.facts td:first-child{color:var(--muted); width:38%}
+pre,code{font-family:"JetBrains Mono","Consolas",monospace}
+pre{
+  background:var(--code); border:1px solid var(--line); border-radius:8px;
+  padding:1em; overflow-x:auto; font-size:.88rem; line-height:1.55;
+}
+code{background:var(--code); border-radius:4px; padding:.1em .35em; font-size:.9em}
+.warn{background:#241a1a; border-left:4px solid var(--red); border-radius:8px; padding:.8em 1em; margin:.9em 0; font-size:.95rem}
+.rule{background:var(--panel2); border-left:4px solid var(--gold); border-radius:8px; padding:.8em 1em; margin:.9em 0}
+.phases{list-style:none; padding:0; margin:.8em 0}
+.phases li{padding:.55em 0; border-top:1px dashed var(--line); display:flex; gap:.7em}
+.phases li:first-child{border-top:none}
+.badge{font-size:.75rem; padding:.15em .55em; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; height:fit-content; margin-top:.2em}
+.badge.now{border-color:var(--green); color:var(--green)}
+
+/* чек-лист */
+.checklist{list-style:none; padding:0; margin:.6em 0}
+.checklist li{padding:.45em 0; border-top:1px dashed var(--line)}
+.checklist label{display:flex; gap:.7em; align-items:flex-start; cursor:pointer}
+.checklist input{margin-top:.35em; accent-color:var(--gold)}
+.checklist input:checked + span{color:var(--muted); text-decoration:line-through}
+.counter{margin-top:.8em; font-size:.9rem; color:var(--muted)}
+.counter b{color:var(--gold-soft)}
+
+/* кнопки */
+.actions{display:flex; gap:.8em; flex-wrap:wrap; margin-top:1em}
+button,.btn{
+  background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  border-radius:8px; padding:.6em 1.1em; font:inherit; cursor:pointer;
+}
+button:hover,.btn:hover{border-color:var(--gold)}
+
+/* футер */
+footer{
+  border-top:1px solid var(--line); color:var(--muted);
+  max-width:1100px; margin:0 auto; padding:1.2em; font-size:.88rem;
+}
+footer .creed{color:var(--gold-soft); font-style:italic}
+
+/* диаграммы-образы */
+svg .lbl{fill:var(--text); font:600 12px "PT Sans",sans-serif}
+svg .dim{fill:var(--muted); font:11px "PT Sans",sans-serif}
+svg .gold{fill:var(--gold)}
+svg .ln{stroke:var(--line); stroke-width:1.5}
+svg .grn{stroke:var(--green); stroke-width:2}
+svg .gld{stroke:var(--gold); stroke-width:2}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="name">Стрела</div>
+  <div class="crumbs"><a href="index.html">Пантеон</a> → <a href="volots.html">Волоты</a> → Стрела</div>
+</header>
+
+<div class="layout">
+  <!-- ===== левая колонка: образ и атрибуты ===== -->
+  <aside class="ledger">
+
+    <div class="picture">
+      <svg viewBox="0 0 320 230" width="100%" role="img" aria-label="Образ Стрелы">
+        <!-- Перун внизу -->
+        <rect x="110" y="180" width="100" height="30" rx="6" fill="none" stroke="var(--line)"/>
+        <text x="160" y="199" text-anchor="middle" class="lbl">Перун · граница</text>
+        <!-- Archer -->
+        <rect x="95" y="100" width="130" height="56" rx="8" fill="var(--panel2)" stroke="var(--gold)"/>
+        <text x="160" y="120" text-anchor="middle" class="gold">Стрела</text>
+        <text x="160" y="136" text-anchor="middle" class="dim">волот · Archer A64 · AP</text>
+        <!-- антенны -->
+        <line x1="115" y1="100" x2="100" y2="76" class="gld"/>
+        <line x1="205" y1="100" x2="220" y2="76" class="gld"/>
+        <!-- провод от Перуна -->
+        <line x1="160" y1="180" x2="160" y2="156" class="ln"/>
+        <!-- клиенты на волнах -->
+        <circle cx="40" cy="50" r="18" fill="none" stroke="var(--line)"/>
+        <text x="40" y="54" text-anchor="middle" class="dim">тел.</text>
+        <circle cx="160" cy="40" r="18" fill="none" stroke="var(--line)"/>
+        <text x="160" y="44" text-anchor="middle" class="dim">ноут.</text>
+        <circle cx="280" cy="50" r="18" fill="none" stroke="var(--line)"/>
+        <text x="280" y="54" text-anchor="middle" class="dim">ТВ</text>
+        <path d="M 60 60 Q 160 20 260 60" fill="none" stroke="var(--gold)" stroke-dasharray="4 4"/>
+        <path d="M 60 78 Q 160 38 260 78" fill="none" stroke="var(--gold)" stroke-dasharray="4 4"/>
+        <text x="160" y="222" text-anchor="middle" class="dim">рука границы в радиоэфире: гром говорит — стрела бьёт</text>
+      </svg>
+    </div>
+
+    <h2>Атрибуты</h2>
+    <div class="attr"><span class="ic">🛡</span><div><b>Рука Перуна</b><span>все решения — SSID, пароли, VLAN — за ней, у границы</span></div></div>
+    <div class="attr"><span class="ic">📡</span><div><b>Основной эфир</b><span>на ней держится вся беспроводная жизнь дома</span></div></div>
+    <div class="attr"><span class="ic">⇄</span><div><b>Сквозняк VLAN</b><span>переносит метки насквозь — или в эфире всё станет одной сетью</span></div></div>
+    <div class="attr"><span class="ic">🏛</span><div><b>Статичный адрес</b><span>рука обязана быть всегда на своём месте</span></div></div>
+  </aside>
+
+  <!-- ===== правая колонка: легенда и служба ===== -->
+  <main>
+    <h1>Стрела</h1>
+    <p class="bridge">Волот при Перуне — точка доступа Archer A64.</p>
+
+    <section class="panel">
+      <h2>Легенда</h2>
+      <p>У Перуна, громовержца, были не только молнии-стрелы в небо, но и стрелы в руках: они били не вверх, а вдаль, неся его волю дальше голоса. Так и Стрела — рука границы, что разносит приговор Перуна по радиоэфиру, до каждого телефона, ноутбука и телевизора в доме.</p>
+      <p>Стрела ничего не решает: она лишь переносит решение границы в эфир. Какой SSID ей доверили — тот она и вещает; какой VLAN назначен — тот и переносит. Сила её в том, что она — основная: без неё вся беспроводная жизнь дома замирает.</p>
+      <p class="bridge">…и когда гром говорит, стрела уже летит — и дом слышит его везде.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Служба и тело</h2>
+      <table class="facts">
+        <tr><td>Тело</td><td>точка доступа Archer A64 (TP-Link)</td></tr>
+        <tr><td>Сущность</td><td>волот — рука границы, без собственной воли</td></tr>
+        <tr><td>Кому служит</td><td>Перун · <a href="perun.html">perun.html</a></td></tr>
+        <tr><td>Режим</td><td>точка доступа (AP), DHCP выключен</td></tr>
+        <tr><td>Проверка</td><td><code>ping</code> статического адреса</td></tr>
+        <tr><td>Живёт</td><td>в доме, проводом у Перуна</td></tr>
+      </table>
+      <div class="actions">
+        <button id="btn-check" class="btn">Проверить тело</button>
+        <button id="btn-copy" class="btn">Скопировать команду</button>
+      </div>
+      <pre id="check-box" hidden>ping -c 3 &lt;адрес-стрелы&gt;</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Путь пакета</h2>
+      <p>От эфира к границе — три шага:</p>
+      <ul class="phases">
+        <li><span class="badge now">1</span><span><b>Эфир</b> — клиент шлёт пакет по Wi-Fi на SSID, который вещает Стрела</span></li>
+        <li><span class="badge">2</span><span><b>Стрела</b> — пакет пересекает тело волота: VLAN-метка переносится на проводной порт</span></li>
+        <li><span class="badge">3</span><span><b>Перун</b> — граница судит пакет по своим правилам; стрела лишь донесла его</span></li>
+      </ul>
+      <div class="rule"><b>Правило стрелы:</b> одно тело — одна роль. Пока Стрела — точка доступа, она не раздаёт адреса и не судит трафик: оба ремесла живут у Перуна.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Свиток стрелы</h2>
+      <pre># три решающие строки настройки A64:
+#   1) режим: точка доступа (AP), а не роутер
+#   2) DHCP-сервер: выключен (адреса раздаёт Перун)
+#   3) порт WAN→LAN: соединение через LAN-порт,
+#      чтобы VLAN-метки доходили насквозь
+
+# проверка сквозняка VLAN (со сторожевого места):
+tcpdump -i &lt;iface&gt; -n -e vlan
+
+# адрес управления — статичный, вне пула DHCP Перуна</pre>
+      <div class="rule"><b>Правило руки:</b> если VLAN-метка не доходит до эфира — сегментация существует только в свитках. Стрела обязана переносить метки насквозь, иначе весь Wi-Fi дома станет одной сетью.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Предостережения</h2>
+      <div class="warn"><b>Два хозяина эфира — война эфира.</b> Если в доме вещают две точки с одним SSID без согласования, клиенты мечутся между ними. Один SSID — один смысл, одна зона ответственности.</div>
+      <div class="warn"><b>Срезанные теги.</b> Некоторые прошивки TP-Link в режиме AP молча снимают VLAN с порта WAN→LAN. Проверьте метку насквозь, прежде чем верить сегментации.</div>
+      <div class="warn"><b>Один SSID — один смысл.</b> Гостевой и домашний эфир не должны пахнуть одинаково: различайте имена — иначе гости окажутся у Перуна как свои.</div>
+      <div class="warn"><b>Прошивка и пароль.</b> Заводской пароль A64 — распахнутые ворота в эфир: обновите прошивку и смените пароль в первый же день.</div>
+    </section>
+
+    <section class="panel">
+      <h2>План фаз</h2>
+      <ul class="phases">
+        <li><span class="badge now">сейчас</span><span><b>Рука границы</b> — режим AP, DHCP выключен, теги доходят насквозь, пароль сменил</span></li>
+        <li><span class="badge">фаза 2</span><span><b>Порядок в эфире</b> — статический адрес, каналы согласованы, мощность отрегулирована</span></li>
+        <li><span class="badge">фаза 3</span><span><b>Рост волота</b> — если появится гостевой эфир или отдельный сегмент, стрела получит своё имя и страницу бога</span></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Чек-лист волота</h2>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" data-id="1"><span>Режим AP, а не роутер</span></label></li>
+        <li><label><input type="checkbox" data-id="2"><span>DHCP на стреле выключен</span></label></li>
+        <li><label><input type="checkbox" data-id="3"><span>Соединение с Перуном через LAN-порт</span></label></li>
+        <li><label><input type="checkbox" data-id="4"><span>VLAN-метки доходят до эфира насквозь</span></label></li>
+        <li><label><input type="checkbox" data-id="5"><span>Статический адрес вне пула DHCP Перуна</span></label></li>
+        <li><label><input type="checkbox" data-id="6"><span>Заводской пароль сменён</span></label></li>
+        <li><label><input type="checkbox" data-id="7"><span>Прошивка обновлена</span></label></li>
+        <li><label><input type="checkbox" data-id="8"><span>SSID дома и гостевой не совпадают</span></label></li>
+        <li><label><input type="checkbox" data-id="9"><span>Стрела на группе питания с ИБП</span></label></li>
+        <li><label><input type="checkbox" data-id="10"><span>Записано условие роста волота в бога</span></label></li>
+      </ul>
+      <div class="counter" id="counter"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="creed">Стрела не решает, куда лететь, — решает гром.</div>
+  <div>PANTHEON.md · волоты · 31.12.2026</div>
+</footer>
+
+<script>
+(function(){
+  var cb = document.getElementById('check-box');
+  var b1 = document.getElementById('btn-check');
+  var b2 = document.getElementById('btn-copy');
+  if(b1 && cb){ b1.addEventListener('click', function(){ cb.hidden = !cb.hidden; }); }
+  if(b2 && cb){ b2.addEventListener('click', function(){
+    navigator.clipboard.writeText(cb.textContent.trim()).then(function(){ b2.textContent = 'Скопировано'; });
+  }); }
+})();
+</script>
+
+<!-- ===== чек-лист: память отметок ===== -->
+<script>
+(function(){
+  var KEY = 'archer-checklist';
+  var box = document.getElementById('checklist');
+  if(!box) return;
+  var items = box.querySelectorAll('input[type="checkbox"]');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ saved = {}; }
+  var count = document.getElementById('counter');
+  function paint(){
+    var done = 0;
+    items.forEach(function(it){
+      it.checked = !!saved[it.dataset.id];
+      if(it.checked) done++;
+      it.closest('li').style.opacity = it.checked ? .55 : 1;
+    });
+    if(count) count.innerHTML = 'Отмечено <b>' + done + '</b> из ' + items.length;
+  }
+  items.forEach(function(it){
+    it.addEventListener('change', function(){
+      saved[it.dataset.id] = it.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+
+</body>
+</html>

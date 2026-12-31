@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сурья — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#eye">Око и зеркало</a> &rarr; <span>Сурья</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Солнце с колесницей и мини-дашборд">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+          <circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+          <circle cx="22" cy="180" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+          <circle cx="120" cy="30" r="1.2" fill="#2c2c48"/><circle cx="196" cy="26" r="1.2" fill="#2c2c48"/>
+          <!-- солнце -->
+          <circle cx="150" cy="90" r="30" fill="#241d10" stroke="#d4a73c" stroke-width="2"/>
+          <circle cx="150" cy="90" r="20" fill="none" stroke="#f0d080" stroke-width="1.2"/>
+          <circle cx="150" cy="90" r="11" fill="#d4a73c"/>
+          <circle cx="155" cy="85" r="3" fill="#f0d080"/>
+          <g stroke="#d4a73c" stroke-width="2" stroke-linecap="round">
+            <path d="M150 46 v-12 M150 134 v12 M106 90 h-12 M194 90 h12 M118 58 l-8 -8 M182 58 l8 -8 M118 122 l-8 8 M182 122 l8 8"/>
+          </g>
+          <g stroke="#8a6a28" stroke-width="1.2" stroke-linecap="round">
+            <path d="M150 56 v-6 M132 72 l-5 -5 M168 72 l5 -5 M132 108 l-5 5 M168 108 l5 5 M140 124 l-3 6 M160 124 l3 6"/>
+          </g>
+          <!-- колесница: колёса и дышло -->
+          <g stroke="#2c3c5c" stroke-width="1.6" fill="none">
+            <circle cx="98" cy="158" r="13"/><circle cx="98" cy="158" r="4"/>
+            <path d="M98 145 v26 M85 158 h26 M89 149 l18 18 M107 149 l-18 18"/>
+            <circle cx="202" cy="158" r="13"/><circle cx="202" cy="158" r="4"/>
+            <path d="M202 145 v26 M189 158 h26 M193 149 l18 18 M211 149 l-18 18"/>
+            <path d="M111 162 h78 M85 168 h30 M185 168 h30"/>
+          </g>
+          <!-- мини-дашборд -->
+          <rect x="55" y="188" width="190" height="120" rx="4" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+          <text x="66" y="204" font-family="PT Mono,Consolas,monospace" font-size="9" fill="#d4a73c">grafana &middot; /api/health</text>
+          <g font-family="PT Mono,Consolas,monospace" font-size="8.5">
+            <rect x="66" y="212" width="80" height="40" rx="3" fill="#14141f" stroke="#26263a"/>
+            <rect x="72" y="238" width="14" height="8" fill="#3fbf6f"/><rect x="90" y="232" width="14" height="14" fill="#3fbf6f"/><rect x="108" y="226" width="14" height="20" fill="#3fbf6f"/>
+            <text x="72" y="246" fill="#9a94a8">CPU 12%</text>
+            <rect x="154" y="212" width="80" height="40" rx="3" fill="#14141f" stroke="#26263a"/>
+            <rect x="160" y="226" width="14" height="20" fill="#d4a73c"/><rect x="178" y="222" width="14" height="24" fill="#d4a73c"/><rect x="196" y="228" width="14" height="18" fill="#d4a73c"/>
+            <text x="160" y="246" fill="#9a94a8">RAM 41%</text>
+            <rect x="66" y="258" width="80" height="40" rx="3" fill="#14141f" stroke="#26263a"/>
+            <rect x="72" y="270" width="14" height="24" fill="#e67e22"/><rect x="90" y="264" width="14" height="30" fill="#e67e22"/><rect x="108" y="272" width="14" height="22" fill="#e67e22"/>
+            <text x="72" y="292" fill="#9a94a8">DISK 63%</text>
+            <rect x="154" y="258" width="80" height="40" rx="3" fill="#14141f" stroke="#26263a"/>
+            <circle cx="168" cy="272" r="4" fill="#e74c3c"/>
+            <text x="180" y="275" fill="#e74c3c">1 down</text>
+            <text x="160" y="292" fill="#9a94a8">alert fired</text>
+          </g>
+          <path d="M138 344 q12 8 24 0 M244 344 q12 8 24 0" fill="none" stroke="#242438" stroke-width="4" stroke-linecap="round"/>
+          <path d="M138 344 q12 8 24 0 M244 344 q12 8 24 0" fill="none" stroke="#32324c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Свет не собирает — он отражает. <b>Сурья</b> — зеркало состояния лабы.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke-linecap="round"/></svg>
+            <span><span class="what">Свет</span> — <span class="why">дашборды: лаба видит себя в одно мгновение</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M3 8l10 6M3 13l10 3M21 8l-8 6M21 13l-8 3" stroke-linecap="round"/></svg>
+            <span><span class="what">Лучи</span> — <span class="why">панели: каждый луч — это запрос PromQL к Аргусу</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v6M12 12l6 4" stroke-linecap="round"/></svg>
+            <span><span class="what">Колесница</span> — <span class="why">переменные: один дашборд для всех ВМ</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10Z" stroke-linejoin="round"/></svg>
+            <span><span class="what">Ночь и день</span> — <span class="why">диапазоны времени: сутки, неделя, месяц</span></span></li>
+          </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Сурья</h1>
+      <p class="subline">Зеркало состояния &middot; <b>Grafana</b> &middot; <b>дашборды</b> &middot; <b>provisioning</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+<p class="lead">Сурья — солнце ведической традиции: на колеснице он объезжает небо, и всё, на что падает его свет, становится видимым. Свет — не украшение: без него мир есть, но никто не знает, какой он.</p>
+
+      <p class="lead">В лаборатории свет — это дашборд. Grafana берёт метрики Аргуса и превращает их в картину, которую можно понять за секунду. Направление света важно: Сурья ничего не собирает — он отражает. Данные живут у Аргуса, Сурья рисует.</p>
+
+      <p class="lead">Лаборатория без дашборда — дом без окон: всё внутри есть, а снаружи не видно, что там. Четыре панели — и весь мир виден; заглянуть внутрь командами больше не нужно.</p>
+
+      <p class="turn">…и свет становится зеркалом</p>
+
+      <p class="lead">В пантеоне лаборатории Сурья — зеркало состояния: он берёт метрики Аргуса и показывает панели. Тело — Grafana: порт <code>3000</code>, язык зеркала — дашборды. Healthcheck: <code>/api/health</code>. Тело воплощено: контейнер поднят, дашборды светятся на grafana.home.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://grafana.home/">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-surya">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="surya-note">Кнопка дёргает <code>http://grafana.home/api/health</code> — пока солнце не взошло, скажет честно.</p>
+
+<section class="panel fade">
+        <h2>Путь света</h2>
+        <p class="ph">Сурья ничего не собирает — он отражает. Данные живут у Аргуса, Сурья делает их видимыми.</p>
+        <div class="flow">
+          <div class="fnode"><b>Аргус</b><span>метрики: PromQL</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Сурья</b><span>панели: Grafana</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Вы</b><span>смотрите и понимаете</span></div>
+        </div>
+        <div class="frule">связь — datasource; правило света: данные собирает <b>страж</b>, показывает — <b>солнце</b></div>
+      </section>
+
+<section class="panel fade">
+        <h2>Что показывает Сурья</h2>
+        <p class="ph">Дашборды берутся готовыми из сообщества и донастраиваются: свой труд — только в раскладке и подписях.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Дашборд</th><th>Панели</th><th>Источник</th></tr></thead>
+          <tbody>
+            <tr><td>Node Exporter Full</td><td>CPU, RAM, диски, сеть — по каждой ВМ</td><td>библиотека Grafana, ID 1860</td></tr>
+            <tr><td>Перун</td><td>интерфейсы, трафик, сессии</td><td>метрики mikrotik_exporter</td></tr>
+            <tr><td>k3s</td><td>поды, рестарты, нагрузка узла</td><td>kube-state-metrics</td></tr>
+            <tr><td>Смерть-контроль</td><td>свежесть бэкапов, место в datastore</td><td>метрики джобов Кощея</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+<section class="panel fade">
+        <h2>Команды</h2>
+        <p class="ph">Минимум, который открывает роль: контейнер, источник данных из файлов, готовый дашборд одним номером.</p>
+        <div class="lbl">docker-compose: Сурья поднимается</div>
+        <code class="blk"><span class="cm"># порт 3000 наружу: Grafana слушает его из коробки</span>
+services:
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning</code>
+        <div class="lbl">provisioning/datasources/prometheus.yml</div>
+        <code class="blk"><span class="cm"># источник — Аргус, без ручной настройки в UI</span>
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true</code>
+        <div class="lbl">Импорт готового дашборда</div>
+        <code class="blk"><span class="cm"># в UI: Dashboards &rarr; Import &rarr; ID 1860</span>
+<span class="cm"># Node Exporter Full: CPU, RAM, диски, сеть</span></code>
+      </section>
+
+<section class="panel fade">
+        <h2>Границы и соседи</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M8 8h8M8 16h8" stroke-linecap="round"/></svg>
+          <span><b>Сурья не Аргус.</b> Графики — витрина; алерты держим у Аргуса в Alertmanager. Если оба начнут плакать одновременно, два стража начнут противоречить друг другу, и верить перестанут обоим.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Порт 3000 — территория Сурьи.</b> Gitea, когда она встанет, этот порт не отдавать: либо другой порт, либо имя gitea.home через прокси — иначе два бога схлестнутся за один трон. Gitea — отдельная сущность, не Род: имя ей ещё не наречено, тело — своя ВМ.</span></div>
+      </section>
+
+<section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">Зеркало собирается после ока: сначала данные, потом их свет.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Grafana в docker рядом с Prometheus, источник данных из provisioning-файла, один дашборд Node Exporter Full. Уже видно: умирает ли узел.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; картина лабы</h4><p>Дашборды Перуна и k3s, переменные вместо копий: один дашборд, выбор узла сверху. Пароль админа изменён, анонимный доступ закрыт.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; дашборды как код</h4><p>JSON дашбордов лежит на Рода: версия, откат, история изменений. Главный дашборд — «смерть-контроль» Кощея — перед глазами каждый день.</p></div>
+        </div>
+      </section>
+
+<section class="panel fade">
+        <h2>Чек-лист Сурьи</h2>
+        <p class="ph">Каждый пункт — один луч света. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="surya-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="surya-checklist">
+                    <li data-k="c1"><span class="box"></span><span class="t">Grafana поднят, <code>/api/health</code> отвечает ok<span class="s">солнце взошло</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Источник данных Prometheus подключён и «зелёный»<span class="s">свет идёт от Аргуса, а не из ниоткуда</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Дашборд Node Exporter Full импортирован (ID 1860)<span class="s">первая картина лабы</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Панели по всем ВМ лабы: Янус, Docker VM, k3s (и Gitea, когда встанет)<span class="s">ни одна планета вне света</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Порт-конфликт с Gitea решён: 3000 или 3001<span class="s">два бога не делят один трон</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Пароль админа изменён, анонимный доступ закрыт<span class="s">зеркало смотрит только в дом</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Datasource и дашборды из provisioning-файлов<span class="s">настройка воспроизводится, а не «по памяти»</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">JSON дашбордов выгружен на Рода<span class="s">свет версионирован и переживёт пересборку</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Панель свежести бэкапов Кощея на главном экране<span class="s">хранитель под надзором ока и солнца</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Обновление Grafana — по расписанию, с бэкапом<span class="s">солнце не гаснет внезапно</span></span></li>
+        </ul>
+      </section>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Сурья — зеркало состояния лабы. Данные собирает страж, показывает — солнце.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; визуализация и дашборды &middot; 29.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* единственная кнопка возврата — ссылка в шапке; здесь только логика проверки и чек-листа */
+
+  var PROBE_URL = "http://grafana.home/api/health";
+  var note = document.getElementById("surya-note");
+  var btn = document.getElementById("check-surya");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — солнце не взошло";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "измеряю свет…";
+    fetchStatus(PROBE_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("surya-checklist");
+  var count = document.getElementById("surya-count");
+  var KEY = "surya-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из " + list.children.length;
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

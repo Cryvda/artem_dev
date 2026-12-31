@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чур — Хранитель рода · Gitea</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#forge">Кузня</a> &rarr; <span>Чур</span></nav>
+
+  <div class="layout">
+
+    <div>
+
+<figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Чур: столб с зарубками родословной и граф ветвей">
+  <rect width="300" height="360" fill="#101020"/>
+  <circle cx="38" cy="42" r="1.4" fill="#3a3a5c"/><circle cx="266" cy="66" r="1.4" fill="#3a3a5c"/>
+  <circle cx="24" cy="300" r="1.2" fill="#2c2c48"/><circle cx="284" cy="250" r="1.2" fill="#2c2c48"/>
+  <rect x="42" y="104" width="56" height="196" rx="5" fill="#1c2333" stroke="#8a5a2b" stroke-width="2"/>
+  <text x="70" y="92" text-anchor="middle" fill="#d4a73c" font-family="PT Mono,Consolas,monospace" font-size="10">ЧУР</text>
+  <g stroke="#d4a73c" stroke-width="1.6">
+    <path d="M50 130h40 M50 156h40 M50 182h40 M50 208h40 M50 234h40 M50 260h40"/>
+  </g>
+  <g font-family="PT Mono,Consolas,monospace" font-size="7.5" fill="#8a94a8">
+    <text x="58" y="127">a1f2c9</text><text x="58" y="153">77b3e0</text>
+    <text x="58" y="179">f00d42</text><text x="58" y="205">9c11aa</text>
+    <text x="58" y="231">5e77d1</text><text x="58" y="257">3fbf6f</text>
+  </g>
+  <text x="70" y="318" text-anchor="middle" fill="#8a5a2b" font-family="PT Mono,Consolas,monospace" font-size="8.5">зарубка = коммит</text>
+  <g stroke="#d4a73c" stroke-width="1.8" fill="none">
+    <path d="M132 150h118"/>
+    <path d="M164 150 C 186 150 186 112 208 112 S 234 112 244 112"/>
+  </g>
+  <g stroke="#4c8ef7" stroke-width="1.6" fill="none">
+    <path d="M244 112 C 258 112 258 138 246 146"/>
+  </g>
+  <g fill="#101020" stroke="#d4a73c" stroke-width="1.6">
+    <circle cx="132" cy="150" r="5"/><circle cx="164" cy="150" r="5"/><circle cx="196" cy="150" r="5"/><circle cx="246" cy="150" r="5"/>
+  </g>
+  <g fill="#101020" stroke="#4c8ef7" stroke-width="1.6">
+    <circle cx="208" cy="112" r="5"/><circle cx="232" cy="112" r="5"/>
+  </g>
+  <text x="150" y="100" fill="#4c8ef7" font-family="PT Mono,Consolas,monospace" font-size="8.5">ветка опыта</text>
+  <text x="252" y="170" fill="#d4a73c" font-family="PT Mono,Consolas,monospace" font-size="8.5">main</text>
+  <path d="M190 190 v26" stroke="#3a4a6a" stroke-width="2"/>
+  <rect x="128" y="220" width="126" height="30" rx="5" fill="#1c2333" stroke="#3fbf6f" stroke-width="1.5"/>
+  <text x="191" y="239" text-anchor="middle" fill="#3fbf6f" font-family="PT Mono,Consolas,monospace" font-size="9">GitHub &middot; зеркало</text>
+  <text x="191" y="272" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="9">3000 &middot; морда</text>
+  <text x="191" y="290" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="9">22 &middot; git-дверь</text>
+  <text x="150" y="336" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">одна межа &middot; одна родословная</text>
+</svg>
+        <figcaption>У каждого рода своя межа. <b>Чур</b> — хранитель: Gitea, где живёт родословная кода, а GitHub — лишь его зеркало.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3></h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M12 3v18 M5 8l7-5 7 5 M5 16l7 5 7-5</svg><span><span class="what">Родословная</span> &mdash; <span class="why">история коммитов: у каждой правки есть имя, день и «почему»</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M4 12h6 M14 12h6 M6 12c0-4 3-6 6-6 M18 12c0 4-3 6-6 6</svg><span><span class="what">Ветви</span> &mdash; <span class="why">межа: опыт живёт на ветке, род в main не тронут</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M12 4v10 M8 10l4 4 4-4 M4 18h16</svg><span><span class="what">Зеркало</span> &mdash; <span class="why">push-mirror: род живёт у Чура и у Рода на GitHub</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M7 3h10v18l-5-4-5 4z</svg><span><span class="what">Метки версий</span> &mdash; <span class="why">теги: к любому дню рода можно вернуться</span></span></li>
+        </ul>
+
+      </div>
+
+    </div>
+
+    <div>
+
+      <p class="lead">Чур — дух-хранитель межи и рода: он стоит на границе двора и не пускает чужого, а своё помнит до колена. В лаборатории его место — домашний Git-сервер Gitea: здесь живёт родословная кода, где каждая правка подписана, а история не переписывается задним числом.</p>
+
+<p class="lead">Тело Чура — Gitea в контейнере на ВМ VirtualBox: морда на <code>:3000</code>, git-дверь по SSH на <code>22</code>. Healthcheck: <code>repo list, mirror sync</code>. У Чура и Рода один материал, но разные должности: Род — верховный источник истины и публичный лик, Чур — домашний хранитель рабочих реп.</p>
+
+<p class="turn">…и род помнит всё, что было</p>
+
+<p class="lead">Чур создан раньше тела: слот в VirtualBox зарезервирован, свиток описывает будущий обряд. Когда ВМ родится — родословная потечёт через него, а кузня станет питаться его водой.</p>
+      <div class="btns">
+        <button class="btn btn-blue" data-copy="git clone git@chur.home:lab/infra.git">&rarr; Скопировать первую дорогу рода</button>
+        <button class="btn btn-ghost" data-copy="curl -s 'http://chur.home:3000/api/v1/repos/search?limit=5'">&check; Скопировать пульс рода</button>
+      </div>
+      <p class="note" id="chur-note">Морда Чура откроется, когда встанет ВМ: адрес <code>chur.home:3000</code> вписывается потом. Пока тело не воплощено, кнопки копируют команды — первая тянет репозиторий, вторая спрашивает у Чура список живых родов.</p>
+
+      <section class="panel fade">
+        <h2>Путь рода</h2>
+        <p class="ph">Чур не пишет код — он его помнит и раздаёт. Правки приходят на ветках, род живёт в main.</p>
+        <div class="flow">
+          <div class="fnode"><b>Рабочий стол</b><span>правки, коммиты, ветки опыта</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Чур</b><span>хранит родословную, ставит метки</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Сварог и Род</b><span>кузня берёт исходник, GitHub — зеркало</span></div>
+        </div>
+        <div class="frule">правило рода: работать — на ветке, вливать — в main, хранить — у Чура; GitHub — зеркало, а не единственный дом</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Репозитории Чура</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Репозиторий</th><th>Что хранит</th><th>Куда течёт</th></tr></thead>
+          <tbody>
+            <tr><td><code>lab/infra</code></td><td>конфиги лаборатории, compose, свитки RouterOS</td><td>Сварог собирает, Рарог раскатывает</td></tr>
+            <tr><td><code>lab/pantheon</code></td><td>карта богов и личные свитки</td><td>Род: GitHub Pages — витрина</td></tr>
+            <tr><td><code>lab/uchoba</code></td><td>тренировочные репы, учебные задачи</td><td>никуда: полигон ошибок</td></tr>
+            <tr><td><code>lab/dotfiles</code></td><td>личные настройки машин</td><td>Рарог: раскатка по целям</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык рода: свитки</h2>
+        <p class="ph">Минимум, который открывает роль: тело, первая дорога и пульс.</p>
+
+        <div class="lbl">Подъём Чура: compose на ВМ</div>
+        <code class="blk"><span class="cm"># на ВМ VirtualBox, в папке ~/chur</span>
+services:
+  gitea:
+    image: gitea/gitea:latest
+    container_name: chur
+    restart: unless-stopped
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    volumes:
+      - ./gitea-data:/data
+    ports:
+      - "3000:3000"
+      - "2222:22"
+<span class="cm"># SSH наружу на 2222, чтобы не спорить с SSH самой ВМ</span></code>
+
+        <div class="lbl">Первая дорога рода</div>
+        <code class="blk">git init -b main
+git add README.md &amp;&amp; git commit -m "родословная начинается"
+git remote add chur git@chur.home:lab/infra.git
+git push -u chur main
+<span class="cm"># ключ заранее: ssh-keygen, публичный — в морду Чура</span></code>
+
+        <div class="lbl">Пульс рода: что живо</div>
+        <code class="blk">curl -s 'http://chur.home:3000/api/v1/repos/search?limit=5'
+<span class="cm"># repo list — healthcheck Чура</span>
+git ls-remote git@chur.home:lab/infra.git
+<span class="cm"># и зеркало отвечает: род читается снаружи</span></code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Границы роли</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Чур не спасает сам себя.</b> Коммит — не бэкап: том gitea-data умирает вместе с ВМ. Спасают двое: зеркало на GitHub у Рода и снапшот ВМ на Даждьбоге. Кощей примет копию потом.</div></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Чур — не публичный лик.</b> Морда и git-дверь не торчат в интернет: наружу дом смотрит только зеркалом. Витрина — GitHub Pages от Рода, чужим в Чур вход закрыт.</div></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Фазы рода</h2>
+        <div class="phases">
+          <div class="phase"><h4>Фаза I &middot; Чур встал</h4><p>ВМ VirtualBox живёт, Gitea в контейнере, первый push по SSH, ключи на месте.</p></div>
+          <div class="phase"><h4>Фаза II &middot; Родословная течёт</h4><p>Рабочие репы переехали к Чуру, зеркала на GitHub настроены, на версиях стоят теги.</p></div>
+          <div class="phase"><h4>Фаза III &middot; Кузня питается от Чура</h4><p>Сварог берёт исходник из Чура автоматически, README и свитки обновляются сами.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Чура</h2>
+        <p class="ph">Каждый пункт — одна зарубка на столбе. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="chur-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="chur-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">ВМ VirtualBox живёт, Gitea в контейнере<span class="s">тело Чура воплощено</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Пароль админа не из коробки, регистрация закрыта<span class="s">в род входят по приглашению</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">SSH-ключ в морде Чура, push по SSH работает<span class="s">дорога рода открыта</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Первый репозиторий lab/infra на месте<span class="s">родословная начинается</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Зеркало на GitHub настроено<span class="s">род живёт в двух местах</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Теги стоят на первой версии<span class="s">к любому дню вернёшься</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Коммиты подписаны именем и «почему»<span class="s">родословная читается</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Опыт живёт на ветке, main не тронут<span class="s">межа держит</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Снапшот ВМ Чура перед обновлением<span class="s">откат возможен</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Compose и конфиги на Рода<span class="s">Чур воспроизводится, а не «по памяти»</span></span></li>
+        </ul>
+      </section>
+
+    </div>
+
+  </div>
+
+  <footer><p>Родословную хранит Чур, зеркало несёт Род, сборку правит Сварог.</p><p><span class="fm">PANTHEON.md</span> &middot; Gitea &middot; 30.12.2026</p></footer>
+</div>
+
+<script>(function(){
+  var list = document.getElementById("chur-checklist");
+  var count = document.getElementById("chur-count");
+  var KEY = "chur-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){
+      var txt = b.getAttribute("data-copy");
+      function done(){ b.classList.add("copied"); setTimeout(function(){ b.classList.remove("copied"); }, 1200); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(done);
+      } else { done(); }
+    });
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll(".fade").forEach(function(el){ el.classList.add("in"); });
+  }, 3000);
+})();
+</script>
+</body>
+</html>

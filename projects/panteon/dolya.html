@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доля — младшая пряха · nginx</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#water">Вода и границы</a> &rarr; <span>Доля</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Прялка Доли за вратами CHR: полотно ждёт первых нитей">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="40" cy="52" r="1.4" fill="#3a3a5c"/><circle cx="266" cy="70" r="1.4" fill="#3a3a5c"/>
+          <circle cx="52" cy="322" r="1.4" fill="#3a3a5c"/><circle cx="252" cy="308" r="1.4" fill="#3a3a5c"/>
+          <circle cx="22" cy="196" r="1.2" fill="#2c2c48"/><circle cx="286" cy="212" r="1.2" fill="#2c2c48"/>
+          <!-- прялка Доли -->
+          <circle cx="58" cy="140" r="36" fill="none" stroke="#2ec4b6" stroke-width="2"/>
+          <circle cx="58" cy="140" r="6" fill="#1c2333" stroke="#2ec4b6" stroke-width="1.6"/>
+          <g stroke="#24444c" stroke-width="1.4"><path d="M58 104v72M22 140h72M34 116l48 48M82 116l-48 48"/></g>
+          <path d="M58 176 v46" stroke="#2ec4b6" stroke-width="3" stroke-linecap="round"/>
+          <path d="M34 222 h48" stroke="#2ec4b6" stroke-width="3" stroke-linecap="round"/>
+          <!-- нить от прялки к вратам -->
+          <path d="M58 104 C82 72 108 62 136 60" fill="none" stroke="#2ec4b6" stroke-width="1.8"/>
+          <!-- врата CHR -->
+          <rect x="138" y="52" width="26" height="256" fill="#16162a" stroke="#7ea8c9" stroke-width="2"/>
+          <path d="M151 52v256" stroke="#7ea8c9" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>
+          <text x="151" y="42" font-family="PT Mono,Consolas,monospace" font-size="10" fill="#7ea8c9" text-anchor="middle">CHR</text>
+          <!-- нити за вратами ещё не спрядены -->
+          <g fill="none" stroke-width="1.6" stroke-dasharray="3 5" stroke="#4a4a66">
+            <path d="M166 112 C190 118 198 124 214 130"/>
+            <path d="M166 182 C190 186 198 188 214 190"/>
+            <path d="M166 252 C190 248 198 244 214 240"/>
+          </g>
+          <!-- пустые мотки -->
+          <g stroke-width="1.6" fill="#1c2333" stroke="#4a4a66">
+            <rect x="214" y="122" width="34" height="20" rx="4"/>
+            <rect x="214" y="180" width="34" height="20" rx="4"/>
+            <rect x="214" y="230" width="34" height="20" rx="4"/>
+          </g>
+          <g font-family="PT Mono,Consolas,monospace" font-size="8.5" text-anchor="middle" fill="#6a7488">
+            <text x="231" y="160">ждёт</text>
+            <text x="231" y="218">ждёт</text>
+            <text x="231" y="268">ждёт</text>
+          </g>
+        </svg>
+        <figcaption>Полотно за вратами пусто. <b>Доля</b> — младшая пряха лабораторной ветки.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--water)" stroke-width="1.6"><circle cx="12" cy="7" r="3"/><path d="M12 10v4M12 14l-5 6M12 14l5 6M12 14l-2 8M12 14l2 8" stroke-linecap="round"/></svg>
+            <span><span class="what">Пряха</span> — <span class="why">nginx младшая: держит дверь лабораторной ветки за CHR</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--water)" stroke-width="1.6"><path d="M5 4h11l3 4-3 4H5" stroke-linejoin="round"/><path d="M4 20h9" stroke-linecap="round"/></svg>
+            <span><span class="what">Свиток</span> — <span class="why">свой, отдельный от <code style="color:var(--gold2)">infra-edge</code>; имя — как назовёте</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--water)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+            <span><span class="what">Дверь</span> — <span class="why">свой порт на отдельной ВМ; адрес уточним</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--water)" stroke-width="1.6"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" stroke-linejoin="round"/><path d="M2 12s4 6 10 6 10-6 10-6" stroke-linejoin="round" opacity=".35"/></svg>
+            <span><span class="what">Web-морда</span> — <span class="why">нет, и не нужна: у пряхи свиток, логи и полотно</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Доля</h1>
+      <p class="subline">Младшая пряха &middot; <b>nginx</b> &middot; за CHR &middot; лабораторная ветка &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">Доля — младшая пряха, помощница Макоши. У старшей дверь на сервере Prometheus и нити контура мониторинга; у Доли — отдельная ВМ за CHR и полотно лабораторной ветки. Придёт запрос к машине за вратами — его встретит Доля, осмотрит имя и передаст в нужный моток.</p>
+
+      <p class="lead">Тело — nginx на отдельной ВМ за CHR. Полотна наблюдающего и жилого не смешиваются: нити контура мониторинга прядёт Макошь, нити машин лабораторной ветки — Доля. У каждой свой свиток, свой периметр и свои предостережения.</p>
+
+      <p class="lead">Путаница снята раз и навсегда: претендовать на железо Доля не будет. Второй барьерный микротик — роль Святовита; Стрибог — рука управления, а не стена; Доля — дверь. Она остаётся пряхой в виртуальном теле за CHR: её сила в нитях и полотне, а не в стене — и это не понижение, а честная специализация.</p>
+
+      <p class="turn">…и жилая ветка получает свою дорогу</p>
+
+      <p class="lead">Сейчас её полотно почти пусто: пряха ждёт первых нитей. Как только за вратами CHR поселится сервис, его имя ляжет в свиток — по тем же четырём шагам, что у старшей. Доля здорова, когда её дверь отвечает, а полотно не рвётся.</p>
+
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-dolya">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="dolya-note">Проверка пока без адреса: как только у Доли появится свой healthcheck, кнопка будет прядать по-настоящему. Кнопки «Перейти к сервису» нет: у неё нет web-интерфейса.</p>
+
+      <section class="panel fade">
+        <h2>Полотно нитей</h2>
+        <p class="ph">Каждая нить — связка «имя хоста &rarr; прялка (upstream) &rarr; моток (порт)».</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Нить</th><th>Прялка</th><th>Моток</th><th>Житель</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;имя&gt;.home</code></td><td><code>upstream — как назовёте</code></td><td><code>127.0.0.1:&lt;порт&gt;</code></td><td>ждёт первой нити</td></tr>
+            <tr><td>чужие имена</td><td><code>default_server</code></td><td><code>return 444</code></td><td>молчаливый обрыв без ответа</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="ph">Верхняя строка — шаблон: как только за вратами поселится сервис, она наполнится настоящим именем. Нижняя — обрывочная нить: кто постучался с именем вне прялки, получает тишину. Это фича: на двери нет лишних паразитов.</p>
+      </section>
+
+      <section class="panel fade">
+        <h2>Свиток Доли</h2>
+        <p class="ph">Полотно в <code>/etc/nginx/sites-available/&lt;имя&gt;</code> — имя свитка выберете сами; ниже заготовка, нити вплетёте по мере заселения.</p>
+        <code class="blk"><span class="cm"># заготовка полотна младшей пряхи — имя свитка выберете сами</span>
+upstream &lt;имя&gt;_local { server 127.0.0.1:&lt;порт&gt;; }
+
+server {
+    listen 80;
+    server_name &lt;имя&gt;.home;
+    location / {
+        proxy_pass http://&lt;имя&gt;_local;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;      <span class="cm"># живой UI, если будет</span>
+        proxy_set_header Connection "upgrade";        <span class="cm"># websocket-прядь</span>
+    }
+}
+
+<span class="cm"># последняя нить — молчаливая, для чужих имён:</span>
+server {
+    listen 80 default_server;
+    server_name _;
+    return 444;
+}</code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Как сплести новую нить</h2>
+        <p class="ph">Четыре шага — те же, что у старшей; полотна не смешиваются.</p>
+        <ol class="steps">
+          <li><span class="n">1</span><b>Прялка</b><span class="d">блок <code>upstream &lt;имя&gt;_local { server 127.0.0.1:&lt;порт&gt;; }</code> — сервис держится на 127.0.0.1, наружу смотреть не должен.</span></li>
+          <li><span class="n">2</span><b>Нить</b><span class="d">блок <code>server</code> с <code>server_name &lt;имя&gt;.home</code> и <code>proxy_pass</code> на прялку; для живых UI — websocket-прядь.</span></li>
+          <li><span class="n">3</span><b>Проверка свитка</b><span class="d"><code>nginx -t</code> — синтаксис говорит ok <i>до</i> перечитывания.</span></li>
+          <li><span class="n">4</span><b>Перечитывание</b><span class="d"><code>systemctl reload nginx</code> — полотно перечитывается без разрыва; имя бога должно резолвиться в сеть лабы.</span></li>
+        </ol>
+      </section>
+
+      <section class="panel fade">
+        <h2>Око для пряхи</h2>
+        <p class="ph">Если захочется Доле собственного healthcheck — один локейшн, и у неё появится настоящий адрес с живыми цифрами соединений.</p>
+        <code class="blk">server {
+    listen 80;
+    server_name &lt;имя&gt;.home;
+    location = /stub_status {
+        stub_status;
+        allow 192.168.0.0/16;   <span class="cm"># заменить на свою сеть лабы</span>
+        deny all;
+    }
+}</code>
+        <p class="ph">Сырьё для Сурьи — экспортер <code>nginx-prometheus-exporter</code>: читает <code>stub_status</code> и отдаёт метрики Аргусу. Панель в Сурье — следующий виток.</p>
+      </section>
+
+      <section class="panel fade">
+        <h2>Предостережения</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 4 3 20h18L12 4z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5" stroke-linecap="round"/></svg>
+          <span><b>Чужим именам — тишину.</b> <code>return 444</code> обрывает соединение без ответа. Новых богов добавлять в прялку явно — «случайная нить» не сплетётся сама.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5" stroke-linecap="round"/></svg>
+          <span><b>Host — как есть.</b> <code>proxy_set_header Host $host</code> обязателен: с <code>$proxy_host</code> vhost-роутинг сломается, а некоторые сервисы строги к имени.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M4 14h10l-2-4H6l-2 4zM14 10h6M16 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18c1.5-1.2 3-1.2 4.5 0" stroke-linecap="round"/></svg>
+          <span><b>Websocket-прядь.</b> Для UI с живыми обновлениями (граф Гамаюна, живой хвост логов Локи) нужны <code>Upgrade</code> и <code>Connection "upgrade"</code> — без них графики замирают.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M5 5h14M5 10h14M5 15h9" stroke-linecap="round"/><path d="M4 20h13" stroke-linecap="round"/></svg>
+          <span><b>Свиток проверяют до чтения вслух.</b> Опечатка в директиве рвёт перечитывание: <code>nginx -t</code> перед каждым <code>reload</code>.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke-linecap="round"/></svg>
+          <span><b>Никаких панелей на двери.</b> Редактирование конфига из браузера добавляет поверхность атаки к единственному входу — свиток правится в nano, как и было задумано.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 3v8M9 5h6M8 21h8M10 21l1-4h2l1 4" stroke-linecap="round"/></svg>
+          <span><b>Свиток — в Род.</b> Копия свитка Доли в Git делает правки воспроизводимыми: упала пряха — свиток жив.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Путь пряхи</h2>
+        <p class="ph">От пустого полотна — к жителям за вратами.</p>
+        <div class="phases p4">
+          <div class="phase"><h4>Виток I &middot; сейчас</h4><p>Отдельная ВМ за CHR, свой свиток, дверь ещё без имён — пряха ждёт заселения.</p></div>
+          <div class="phase"><h4>Виток II</h4><p>Первая нить: сервис лабораторной ветки получает имя <code>&lt;имя&gt;.home</code> и прялку в свитке Доли.</p></div>
+          <div class="phase"><h4>Виток III</h4><p>Сертификат: wildcard <code>*.home</code> на 443-й, редирект с 80-го — как у старшей.</p></div>
+          <div class="phase"><h4>Виток IV</h4><p>Цифры: <code>stub_status</code> и экспортер в Аргуса — панель соединений и 5xx в Сурье.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Хроника настроения</h2>
+        <p class="ph">Дела этой пряхи на сегодня. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="dolya-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="dolya-checklist">
+          <li data-k="d0"><span class="box"></span><span class="t">ВМ под пряху живёт за CHR<span class="s">отдельно от сервера Prometheus</span></span></li>
+          <li data-k="d1"><span class="box"></span><span class="t">Имя свитка выбрано<span class="s">/etc/nginx/sites-available/…</span></span></li>
+          <li data-k="d2"><span class="box"></span><span class="t">Первая нить сплетена: &lt;имя&gt;.home<span class="s">upstream + server + proxy_pass</span></span></li>
+          <li data-k="d3"><span class="box"></span><span class="t">nginx -t прошёл, reload перечитал полотно<span class="s">без разрыва соединений</span></span></li>
+          <li data-k="d4"><span class="box"></span><span class="t">Молчаливая нить: default_server отвечает тишиной 444<span class="s">чужим именам — ничего</span></span></li>
+          <li data-k="d5"><span class="box"></span><span class="t">curl http://&lt;имя&gt;.home вернул ответ<span class="s">нить до мотка прядётся</span></span></li>
+          <li data-k="d6"><span class="box"></span><span class="t">Нить к первому жителю отвечает<span class="s">кнопка «Статус» проверяет нить пряхи</span></span></li>
+          <li data-k="d7"><span class="box"></span><span class="t">Полотна не смешиваются: нити мониторинга — у Макоши<span class="s">своя ветка — своя пряха</span></span></li>
+          <li data-k="d8"><span class="box"></span><span class="t">Свиток — в Род<span class="s">упала пряха — свиток жив</span></span></li>
+          <li data-k="d9"><span class="box"></span><span class="t">stub_status — следующий виток<span class="s">живые цифры для Сурьи</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Доля не держит сервисов на стражах — это её сила. Свиток: <span class="fm">/etc/nginx/sites-available/…</span> &middot; проверка: <span class="fm">nginx -t</span> &middot; перечитывание: <span class="fm">systemctl reload nginx</span></p>
+    <p><span class="fm">PANTHEON.md</span> &middot; младшая пряха &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // В кадре пантеона полоса уже нарисована поверх — свою прячем
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "pantheon.html";
+  });
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+
+  // проверка духа: проба нитей через дверь (пока полотно пусто — нити вплетать сюда:
+  // var THREADS = [ {n:"<имя>.home", u:"http://<имя>.home"} ];
+  var THREADS = [];
+  function probe(url){
+    var c = new AbortController();
+    var t = setTimeout(function(){ c.abort(); }, 2500);
+    return fetch(url, {signal: c.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "ok" : "warn";
+    }).catch(function(){
+      var c2 = new AbortController();
+      var t2 = setTimeout(function(){ c2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: c2.signal}).then(function(){
+        clearTimeout(t2); return "ok";
+      }).catch(function(){ clearTimeout(t2); return "off"; });
+    });
+  }
+  var btn = document.getElementById("check-dolya");
+  var res = document.getElementById("dolya-note");
+  btn.addEventListener("click", function(){
+    if (!THREADS.length) {
+      res.textContent = "Адрес не вписан: полотно пусто — сплетите первую нить и подставьте её адрес в проверку.";
+      return;
+    }
+    btn.disabled = true;
+    res.textContent = "Слушаю тишину: пробую нити через дверь...";
+    Promise.all(THREADS.map(function(th){ return probe(th.u); })).then(function(rs){
+      var ok = rs.filter(function(x){ return x === "ok"; }).length;
+      var warn = rs.filter(function(x){ return x === "warn"; }).length;
+      if (ok === THREADS.length)      res.textContent = "Полотно цело: все " + THREADS.length + " нити отвечают — Доля на посту.";
+      else if (ok + warn > 0)         res.textContent = "Нервничает: " + ok + " нити целы, " + (THREADS.length - ok) + " гневаются — смотрите свиток и мотки.";
+      else                            res.textContent = "Молчит: дверь не отвечает — пряха не на посту.";
+      btn.disabled = false;
+    });
+  });
+
+  // хроника с запоминанием (ключи dolya-check-0..9)
+  var list = document.getElementById("dolya-checklist");
+  var count = document.getElementById("dolya-count");
+  function saved(){
+    var o = {};
+    Array.prototype.forEach.call(list.children, function(li){
+      var k = li.dataset.k;
+      try { o[k] = localStorage.getItem("dolya-check-" + k.slice(1)) === "1"; } catch(e){ o[k] = false; }
+    });
+    return o;
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var key = "dolya-check-" + li.dataset.k.slice(1);
+    var on = localStorage.getItem(key) === "1";
+    try { localStorage.setItem(key, on ? "0" : "1"); } catch(e2){}
+    paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

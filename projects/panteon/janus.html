@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Янус — Пантеон домашней лаборатории</title>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Денница — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#gate">Врата и стражи</a> &rarr; <span>Янус</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Арка прохода между домом и вотчиной — Янус ведёт по дороге">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="38" cy="120" r="1.4" fill="#3a3a5c"/><circle cx="266" cy="96" r="1.4" fill="#3a3a5c"/>
+          <circle cx="52" cy="330" r="1.4" fill="#3a3a5c"/><circle cx="250" cy="316" r="1.4" fill="#3a3a5c"/>
+          <circle cx="24" cy="216" r="1.2" fill="#2c2c48"/><circle cx="280" cy="196" r="1.2" fill="#2c2c48"/>
+          <text x="150" y="18" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">ProxyJump &#183; порт 22</text>
+
+          <path d="M44 208 C 96 208 112 184 150 184 C 188 184 204 208 256 208" fill="none" stroke="#2a2a42" stroke-width="3" stroke-dasharray="6 6"/>
+          <path d="M44 208 C 96 208 112 184 150 184" fill="none" stroke="#d4a73c" stroke-width="1.6" stroke-dasharray="2 5"/>
+
+          <g>
+            <rect x="20" y="168" width="48" height="40" rx="4" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <path d="M14 168 L44 146 L74 168 Z" fill="#242c44" stroke="#3a4a6a" stroke-width="1.5"/>
+            <rect x="36" y="184" width="14" height="24" fill="#d4a73c" opacity=".85"/>
+            <text x="44" y="228" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="9.5">дом &#183; 192.168</text>
+          </g>
+
+          <g>
+            <path d="M118 208 L118 148 A32 32 0 0 1 182 148 L182 208 Z" fill="#17142a" stroke="#d4a73c" stroke-width="2.4"/>
+            <path d="M126 208 L126 152 A24 24 0 0 1 174 152 L174 208 Z" fill="#201b34"/>
+            <circle cx="150" cy="140" r="11" fill="#2a2410" stroke="#d4a73c" stroke-width="2"/>
+            <circle cx="150" cy="140" r="4.5" fill="none" stroke="#f0d080" stroke-width="1.2"/>
+            <path d="M150 148v6M144 152q6 5 12 0" stroke="#d4a73c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <text x="150" y="228" text-anchor="middle" fill="#f0d080" font-family="PT Mono,Consolas,monospace" font-size="10" font-weight="bold">Янус &#183; :22</text>
+          </g>
+
+          <g>
+            <rect x="226" y="140" width="58" height="68" rx="4" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <g fill="#2a2a42"><rect x="234" y="150" width="9" height="9"/><rect x="250" y="150" width="9" height="9"/><rect x="266" y="150" width="9" height="9"/>
+            <rect x="234" y="166" width="9" height="9"/><rect x="250" y="166" width="9" height="9" fill="#3fbf6f" opacity=".85"/><rect x="266" y="166" width="9" height="9"/>
+            <rect x="234" y="182" width="9" height="9"/><rect x="250" y="182" width="9" height="9"/><rect x="266" y="182" width="9" height="9"/></g>
+            <text x="255" y="228" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="9.5">вотчина &#183; 10.x</text>
+          </g>
+
+          <g stroke="#d4a73c" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <circle cx="150" cy="262" r="8"/>
+            <path d="M158 262h18M170 262v9M176 262v7"/>
+            <circle cx="150" cy="262" r="3.5" fill="none" stroke="#f0d080"/>
+          </g>
+          <text x="150" y="290" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="9">дорога открыта только ключом</text>
+
+          <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+            <text x="36" y="322" fill="#8a94a8">Host *.lab &#8594; ProxyJump janus</text>
+            <text x="36" y="338" fill="#d4a73c">Host *.lab &#8594; ProxyJump janus</text>
+          </g>
+          <path d="M40 350q12 8 24 0M236 350q12 8 24 0" fill="none" stroke="#242438" stroke-width="4" stroke-linecap="round"/>
+          <path d="M40 350q12 8 24 0M236 350q12 8 24 0" fill="none" stroke="#32324c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Один проход — две стороны порога: лицо к дому, лицо к вотчине. <b>Янус</b> — двуликий проход.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/><path d="M10 10.5h4M10 13.5h4" stroke-linecap="round"/></svg>
+            <span><span class="what">Двуликость</span> — <span class="why">одно лицо к дому (192.168), другое к вотчине (10.x)</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M3 12h14M13 7l5 5-5 5M3 12h6" stroke-linecap="round" opacity=".9"/></svg>
+            <span><span class="what">Проход</span> — <span class="why">ProxyJump: не решает, кого пустить, — ведёт того, кого пустили</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3" stroke-linecap="round"/></svg>
+            <span><span class="what">Ключи</span> — <span class="why">дорога открыта только с вашим ssh-ключом</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M4 17c0-6 4-6 8-6s8 0 8-6M4 21c0-6 4-6 8-6s8 0 8-6" stroke-linecap="round" opacity=".9"/></svg>
+            <span><span class="what">Туннели</span> — <span class="why">ssh -L проброс к сервисам за стеной — на время сессии</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Янус</h1>
+      <p class="subline">Двуликий проход &middot; <b>jump-host</b> &middot; <b>порт 22</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">Янус — бог дверей и проходов, у него два лица: одно смотрит назад, в дом, другое — вперёд, к тому, за порогом. В лаборатории — ВМ jump-host: проход, через который ваш ssh идёт во вотчину за стеной. Он не пускает и не решает — он ведёт.</p>
+
+      <p class="lead">Сейчас проход один: <code>ProxyJump janus</code> — и вы уже в 10.x. Но у прохода нет стража: пускает вас пока просто то, что у вас есть ключ. Мини-ПК Цербера встанет на границе позже — и тогда порядок станет честным: Цербер решает, кого пустить, Янус ведёт дальше.</p>
+
+      <p class="turn">…и дорога открыта</p>
+
+      <p class="lead">В пантеоне Янус — привратник «Врат и стражей». Тело — ВМ jump-host: порт <code>22</code>, язык — <code>~/.ssh/config</code>. Проверки бога у него нет и не будет по http: дверь у Януса не веб-дверь — её проверяют ключом с вашей машины.</p>
+
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-janus">&check; Проверить бога</button>
+        <button class="btn btn-ghost" id="copy-janus">Скопировать команду</button>
+      </div>
+      <p class="note" id="janus-note">Проверка — не по http: попробуйте <code>ssh -o BatchMode=yes janus</code>. Проход проверяют не браузером, а ключом — с вашей машины.</p>
+
+      <section class="panel fade">
+        <h2>Путь через проход</h2>
+        <p class="ph">Как ssh-команда доходит до виртуалок за стеной.</p>
+        <div class="flow">
+          <div class="fnode"><b>Вы</b><span>ssh с ключом: с домашней машины идёт команда на janus — дорога начинается с вашего ключа</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Янус</b><span>ProxyJump, порт 22: проход не решает — он ведёт того, кого пустили, дальше во вотчину</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Цель</b><span>ВМ в 10.x: боги за стеной. Вы приходите к ним, не открывая им наружу ничего</span></div>
+        </div>
+        <div class="frule">правило прохода: пускает — <b>Цербер</b> (будет), ведёт — <b>Янус</b>, цель — <b>ВМ</b> вотчины</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Дороги свитка</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Имя</th><th>Куда ведёт</th><th>Через кого</th></tr></thead>
+          <tbody>
+            <tr><td><code>janus</code></td><td>ВМ jump-host, порт 22</td><td>напрямую, по ключу</td></tr>
+            <tr><td><code>*.lab</code></td><td>виртуалки вотчины</td><td>через <code>ProxyJump janus</code></td></tr>
+            <tr><td><code>cerberus</code> (будет)</td><td>мини-ПК на границе зоны</td><td>через него — весь вход в вотчину</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык прохода: свиток ~/.ssh/config</h2>
+        <p class="ph">Проход описан один раз — и дальше просто <code>ssh vm-name</code>.</p>
+
+        <div class="lbl">Свиток на домашней машине</div>
+        <code class="blk"><span class="cm"># Цербер — будущий мини-ПК на границе (пока нет)</span>
+Host cerberus
+  HostName &lt;мини-ПК&gt;.home
+  User &lt;вы&gt;
+
+<span class="cm"># Янус — ВМ jump-host</span>
+Host janus
+  HostName &lt;jump-host&gt;.home
+  User &lt;вы&gt;
+
+<span class="cm"># все машины вотчины — через Януса</span>
+Host *.lab
+  ProxyJump janus
+
+<span class="cm"># когда Цербер отстроен:</span>
+<span class="cm"># Host *.lab</span>
+<span class="cm">#   ProxyJump cerberus,janus</span></code>
+
+        <p class="note">Свиток живёт у вас на домашней машине: дверь описана один раз, ключи помнит агент.</p>
+      </section>
+
+      <section class="panel fade">
+        <h2>Предостережения</h2>
+        <p class="ph">Четыре стены, о которые прохожие чаще всего ударяются.</p>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Только ключи.</b> <code>PasswordAuthentication no</code> и <code>PermitRootLogin no</code> в sshd_config: дверь, которая принимает пароль, поведёт и чужого.</span></div>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5" stroke-linecap="round"/></svg>
+          <span><b>HostKeyAlias.</b> Когда проход пойдёт через Цербера, отпечатки хостов легко перепутать — прописывайте <code>HostKeyAlias</code>, чтобы known_hosts не соврал.</span></div>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M4 12c2-4 6-4 8 0s6 4 8 0M4 17c2-4 6-4 8 0s6 4 8 0" stroke-linecap="round"/></svg>
+          <span><b>Туннель умирает с сессией.</b> <code>ssh -L</code> живут, пока жив ssh-сеанс: для постоянных проверок — не средство, а костыль. Око ходит к богам своим коридором.</span></div>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h4" stroke-linecap="round"/></svg>
+          <span><b>Янус не хранит.</b> На jump-host не держат секретов и сервисов: он дверь, а не дом. Всё ценное — в кузне и хранилище.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От одиночного прохода — к цепочке стражей.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Один проход: ВМ jump-host ведёт ProxyJump во вотчину — дорога в 10.x открыта ключом.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; страж на границе</h4><p>Мини-ПК Цербера: единственная дверь входа из мира, fail2ban, только ключи — и цепочка <code>ProxyJump cerberus,janus</code>.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; страж под присмотром</h4><p>Глаза Ока на страже: node_exporter на Цербере, аудит auth log — страж сам под присмотром.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Януса</h2>
+        <p class="ph">Каждый пункт — один шаг прохода. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="janus-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="janus-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">ssh -o BatchMode=yes на jump-host проходит без пароля<span class="s">ключ живёт, агент на месте</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Host *.lab ведёт через ProxyJump janus<span class="s">свиток ~/.ssh/config читается</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">PasswordAuthentication no в sshd_config<span class="s">парольной дороги нет</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">PermitRootLogin no<span class="s">прямая дорога в корень закрыта</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Публичный ключ лежит в authorized_keys<span class="s">одна дверь — ваш ключ</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Отпечатки хостов не перепутаны (HostKeyAlias)<span class="s">known_hosts говорит правду</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">fail2ban стоит на проходе — с приходом Цербера переедет стражу<span class="s">бруту дороги нет</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">ssh -L проброс к нужному сервису открывается<span class="s">вторая голова работает</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">auth log смотрится: кто ходил через дверь<span class="s">песок в двери заметают</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">На проходе нет секретов и сервисов<span class="s">Янус дверь, а не дом</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Янус не решает, кого пустить, — решает страж.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; врата и стражи &middot; 31.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var note = document.getElementById("janus-note");
+  var DEFAULT = note.innerHTML;
+  var btn = document.getElementById("check-janus");
+  var copy = document.getElementById("copy-janus");
+  var CMD = "ssh -o BatchMode=yes janus";
+
+  btn.addEventListener("click", function(){
+    note.innerHTML = "Проверьте дверь ключом: <code>" + CMD + "</code>. Ответят молча и пустят — проход жив; спросят пароль — в sshd_config незакрыта парольная дверь.";
+  });
+
+  copy.addEventListener("click", function(){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(CMD);
+      copy.textContent = "Скопировано";
+      setTimeout(function(){ copy.textContent = "Скопировать команду"; }, 1800);
+    } else {
+      note.innerHTML = "Скопируйте руками: <code>" + CMD + "</code>";
+    }
+  });
+
+  var list = document.getElementById("janus-checklist");
+  var count = document.getElementById("janus-count");
+  var KEY = "janus-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

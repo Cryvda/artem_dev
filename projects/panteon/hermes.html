@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гермес — Вестник · Mosquitto MQTT</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#water">Вода и границы</a> &rarr; <span>Гермес</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Вестник с крыльями и дороги сообщений">
+  <rect width="300" height="360" fill="#101020"/>
+  <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+  <circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+  <circle cx="22" cy="180" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+  <path d="M150 96 l0 -34 M150 62 l-18 6 M150 62 l18 6" stroke="#d4a73c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="150" cy="110" r="16" fill="#232338" stroke="#d4a73c" stroke-width="2"/>
+  <circle cx="150" cy="110" r="4" fill="#d4a73c"/>
+  <path d="M134 116 q-34 -4 -50 -22 M134 104 q-34 4 -50 24 M166 116 q34 -4 50 -22 M166 104 q34 4 50 24" stroke="#4c8ef7" stroke-width="1.8" fill="none"/>
+  <path d="M134 116 q-14 10 -50 6 M166 116 q14 10 50 6" stroke="#3a5a8a" stroke-width="1.2" fill="none"/>
+  <rect x="104" y="150" width="92" height="118" rx="6" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+  <text x="150" y="172" text-anchor="middle" fill="#d4a73c" font-family="PT Mono,Consolas,monospace" font-size="11">1883/8883</text>
+  <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+    <text x="114" y="196" fill="#3fbf6f">lab/1/temp  21.4</text>
+    <text x="114" y="212" fill="#3fbf6f">lab/2/temp  19.8</text>
+    <text x="114" y="228" fill="#e67e22">lab/door  open</text>
+    <text x="114" y="244" fill="#8a94a8">home/away  …</text>
+  </g>
+  <path d="M150 268 v22" stroke="#3a4a6a" stroke-width="2"/>
+  <g fill="#232338" stroke="#3a4a6a" stroke-width="1.5">
+    <rect x="52" y="290" width="88" height="30" rx="5"/>
+    <rect x="160" y="290" width="88" height="30" rx="5"/>
+  </g>
+  <g font-family="PT Mono,Consolas,monospace" font-size="9.5" text-anchor="middle">
+    <text x="96" y="309" fill="#e8e4d8">слушатели</text>
+    <text x="204" y="309" fill="#e8e4d8">говорящие</text>
+  </g>
+  <g stroke="#4c8ef7" stroke-width="1.4" fill="none">
+    <path d="M96 286 q30 -10 54 -16 M204 286 q-30 -10 -54 -16"/>
+  </g>
+  <text x="150" y="340" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">одна шина · одна дорога для всех голосов</text>
+</svg>
+        <figcaption>Весть летит быстрее ноги. <b>Гермес</b> — вестник: шина MQTT, где датчики бросают голоса, а дом слушает своё.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3></h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M6 14q8-10 12-2 4-2 4-6-8-4-16 8z</svg><span><span class="what">Крылья</span> &mdash; <span class="why">скорость: pub/sub — весть долетает за миллисекунды</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M4 4h7v7H4z M13 13h7v7h-7z M13 4h7v7h-7z M4 13h7v7H4z</svg><span><span class="what">Дороги-темы</span> &mdash; <span class="why">адреса: голос летит по теме lab/+/temp, а не по имени узла</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z</svg><span><span class="what">Страж доступа</span> &mdash; <span class="why">пуск: кто может читать и писать — решает пароль и ACL</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M5 12h14 M12 5l7 7-7 7</svg><span><span class="what">Послание на месте</span> &mdash; <span class="why">retained: последнее слово темы ждёт нового слушателя</span></span></li>
+        </ul>
+        
+      </div>
+    </div>
+
+    <div>
+      <p class="lead">Гермес — вестник богов: быстрые ноги, крылатые сандалии, слово из уст в уста. В лаборатории его место — шина MQTT: датчики, реле и интеграции говорят не друг с другом напрямую, а бросают вести на общий перекрёсток, и каждый слушает свои темы.</p>
+
+<p class="lead">Тело вестника — Mosquitto: брокер сообщений, порт <code>1883</code> открытым голосом и <code>8883</code> шёпотом с шифрованием. Узел — тот же горн Сварожича, что и у Велеса. Healthcheck: <code>broker up, client count</code>.</p>
+
+<p class="turn">…и каждая вещь находит свою весть</p>
+
+<p class="lead">Смысл вестника прост: датчик не должен знать, кто его слушает, а слушатель — кто говорит. Гермес раздаёт голоса по темам — и дом шепчется сам с собой, не путая дорог.</p>
+      <div class="btns">
+        <button class="btn btn-blue" data-copy="mosquitto_sub -h hermes.home -p 1883 -t '#' -v">&rarr; Скопировать ухо вестника</button>
+        <button class="btn btn-ghost" data-copy="mosquitto_pub -h hermes.home -p 1883 -t lab/test -m 'весть'">&check; Скопировать голос в шину</button>
+      </div>
+      <p class="note" id="hermes-note">У вестника нет веб-морды — его слушают и говорят в него из терминала. Первая команда приподнимает ухо над всей шиной, вторая бросает пробную весть в тему <code>lab/test</code>.</p>
+
+      <section class="panel fade">
+        <h2>Путь вестника</h2>
+        <p class="ph">Гермес не придумывает вестей — он их раздаёт. Говорящий бросает тему, слушающий берёт своё.</p>
+        <div class="flow">
+          <div class="fnode"><b>Датчики и интеграции</b><span>публикуют вести в темы</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Гермес</b><span>раздаёт по дорогам-темам</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Лада и слушатели</b><span>очаг решает, что делать</span></div>
+        </div>
+        <div class="frule">правило вестника: говорит один, слушают многие; никто не ходит к датчику напрямую</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Дороги-темы</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Тема</th><th>Кто говорит</th><th>Кто слушает</th></tr></thead>
+          <tbody>
+            <tr><td><code>lab/+/temp</code></td><td>датчики температуры</td><td>Лада, хроника Локи</td></tr>
+            <tr><td><code>lab/+/relay</code></td><td>Лада (приказ)</td><td>реле и умные розетки</td></tr>
+            <tr><td><code>home/away</code></td><td>мобильный клиент</td><td>Лада: очаг присматривает пустой дом</td></tr>
+            <tr><td><code>lab/door</code></td><td>датчик двери</td><td>Лада; при тревоге — Гамаюн в телеграм</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык вестника: свитки</h2>
+        <p class="ph">Минимум, который открывает роль: брокер, пароль, ухо и голос.</p>
+
+        <div class="lbl">mosquitto.conf: вестник ставит пароль на дверь</div>
+        <code class="blk"><span class="cm"># /mosquitto/config/mosquitto.conf</span>
+listener 1883
+allow_anonymous false
+password_file /mosquitto/config/passwd
+listener 8883
+cafile /mosquitto/certs/ca.crt
+certfile /mosquitto/certs/server.crt
+keyfile  /mosquitto/certs/server.key
+persistence true</code>
+
+        <div class="lbl">Ухо и голос</div>
+        <code class="blk">mosquitto_sub -h hermes.home -t '#' -v
+<span class="cm"># всё, что шепчет дом, построчно</span>
+mosquitto_pub -h hermes.home -t lab/test -m 'весть'
+<span class="cm"># пробный голос — услышат все слушатели lab/test</span></code>
+
+        <div class="lbl">Толпа: кто на перекрёстке</div>
+        <code class="blk">mosquitto_ctl -h hermes.home listeners
+<span class="cm"># broker up, client count — healthcheck вестника</span></code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Границы роли</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Гермес не летит на юг.</b> Брокер не торчит в интернет без туннеля: 8883 — только внутри сети или через Цербер. Вестник без пароля — перекрёсток, где каждый кричит в чужой дом.</div></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Вестник не хранит историю.</b> Перекрёсток помнит только последнее слово каждой темы. Хроника сенсорных потоков — у Локи, числа — у Аргуса, а не у Гермеса.</div></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Фазы вестника</h2>
+        <div class="phases">
+          <div class="phase"><h4>Фаза I · Голос появился</h4><p>Mosquitto в горне, 1883 внутри сети, пароль на дверь, первый датчик публикует температуру.</p></div>
+          <div class="phase"><h4>Фаза II · Шёпот с шифрованием</h4><p>8883 с сертификатом, ACL: датчики пишут только свои темы, Лада слушает всё своё. Дверь наружу — закрыта.</p></div>
+          <div class="phase"><h4>Фаза III · Дом снаружи</h4><p>Мобильный клиент говорит в дом через туннель, Лада уведомляет Гамаюна о тревогах. Вестник — нерв очага.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Гермеса</h2>
+        <p class="ph">Каждый пункт — одна дорога вестника. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="hermes-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="hermes-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">Mosquitto поднят в горне Сварожича<span class="s">перекрёсток существует</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">allow_anonymous false, пароль на дверь<span class="s">кричать может только свой</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Первый датчик публикует в lab/+/temp<span class="s">весть долетела</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Лада слушает свои темы<span class="s">очаг слышит дом</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">8883 с сертификатом отвечает<span class="s">шёпот не подслушать</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">ACL: датчики пишут только свои темы<span class="s">чужой голос не кричит в дом</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">persistence true — темы переживают рестарт<span class="s">весть не теряется с огнём</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">1883 не торчит наружу, доступ через Цербер<span class="s">перекрёсток внутри стен</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Локи слушает поток тем<span class="s">вестник отдаёт хронику сказов</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Конфиг на Рода<span class="s">вестник воспроизводится, а не «по памяти»</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer><p>Голоса собирает Локи, вести раздаёт Гермес, очаг слушает — Лада.</p><p><span class="fm">PANTHEON.md</span> &middot; MQTT-шина &middot; 30.12.2026</p></footer>
+</div>
+
+<script>(function(){
+  var list = document.getElementById("hermes-checklist");
+  var count = document.getElementById("hermes-count");
+  var KEY = "hermes-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){
+      var txt = b.getAttribute("data-copy");
+      function done(){ b.classList.add("copied"); setTimeout(function(){ b.classList.remove("copied"); }, 1200); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(done);
+      } else { done(); }
+    });
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll(".fade").forEach(function(el){ el.classList.add("in"); });
+  }, 3000);
+})();
+</script>
+</body>
+</html>

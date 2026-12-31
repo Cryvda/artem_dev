@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перун — Верховный громовержец · MikroTik</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+.url-in{width:100%;max-width:420px;background:#14141f;border:1px solid var(--line);border-radius:5px;color:var(--ink);font-family:"PT Mono",Consolas,monospace;font-size:13px;padding:9px 12px;margin:8px 0 0}
+.url-in:focus{outline:none;border-color:var(--gold)}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Навигация">
+	<a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#gate">Врата и стражи</a> &rarr; <span>Перун</span>
+  </nav>
+  <div class="layout">
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Молния над границей дома">
+<rect width="300" height="360" fill="#101020"/>
+<circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+<circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+<g fill="#1c2138" opacity="0.9">
+  <ellipse cx="70" cy="70" rx="86" ry="26"/>
+  <ellipse cx="220" cy="52" rx="96" ry="30"/>
+  <ellipse cx="160" cy="94" rx="110" ry="28"/>
+</g>
+<path d="M150 108 L126 172 L148 178 L118 252" fill="none" stroke="#f0d080" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 108 L126 172 L148 178 L118 252 L134 176 L112 168 Z" fill="#f0d080" opacity="0.35"/>
+<path d="M84 120 L100 162 L88 166 L108 214" fill="none" stroke="#4c8ef7" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+<rect x="60" y="266" width="180" height="72" rx="6" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+<text x="150" y="258" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,monospace" font-size="9.5">mikrotik · routeros</text>
+<g font-family="PT Mono,monospace" font-size="9">
+  <rect x="72" y="278" width="156" height="16" rx="3" fill="#232f4a" stroke="#3a4a6a"/>
+  <text x="80" y="290" fill="#cfe3d4">wan · мир</text><circle cx="220" cy="286" r="3.4" fill="#e74c3c"/>
+  <rect x="72" y="300" width="156" height="16" rx="3" fill="#232f4a" stroke="#3a4a6a"/>
+  <text x="80" y="312" fill="#cfe3d4">lan · дом</text><circle cx="220" cy="308" r="3.4" fill="#3fbf6f"/>
+  <rect x="72" y="322" width="156" height="0" rx="3"/>
+</g>
+<text x="150" y="352" text-anchor="middle" fill="#5a5a78" font-family="PT Mono,monospace" font-size="8.5">8291 &middot; 22</text></svg>
+        <figcaption>Гром гремит — значит, граница на месте. <b>Перун</b> — страж входа.</figcaption>
+      </figure>
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+<li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M13 2 7 13h4l-2 9 8-13h-5l3-7Z" stroke-linejoin="round"/></svg><span><span class="what">Молния</span> — <span class="why">пакет, отброшенный firewall: мгновенно, адресно, без пересмотра</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M14 5h6l-6 6 4 9H8L4 9l6-2 4-2Z" stroke-linejoin="round"/><path d="M4 9l6-2" stroke-linecap="round"/></svg><span><span class="what">Секира</span> — <span class="why">правило в firewall-фильтре: дуб расколот — путь закрыт</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M3 15q4-9 9-5t9-7" stroke-linecap="round"/><circle cx="21" cy="3" r="2.4"/><path d="M3 20h18" stroke-linecap="round"/></svg><span><span class="what">Гроза</span> — <span class="why">скачок трафика и rate-limit на краю</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M12 2.5 20 6v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6Z" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4L15.5 9.6" stroke-linecap="round"/></svg><span><span class="what">Дуб-пращ</span> — <span class="why">периметр домашней сети: очерченный круг</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h1>Перун</h1>
+      <p class="subline">Верховный громовержец &middot; <b>MikroTik RouterOS</b> &middot; <b>:8291</b> &middot; <span class="fm">PANTHEON.md</span></p>
+      <p class="lead">Пока другие боги ведали нивой и кузней жаром, Перун ведал небом. Он катил громовую колесницу над миром, и там, где падала его молния, нечистая сила отступала за границу очерченного круга. Клятву у славян скрепляли его именем не случайно: удар грома — последняя и неоспоримая инстанция.</p>
+
+<p class="lead">В языке это звучит почти как конфиг: <b>вход разрешён только через него</b>. Всё, что хочет войти в мир извне, входит там, где стоит Перун, — и по тем правилам, что он объявил. Не молот и не меч, а именно молния: мгновенная, адресная, без пересмотра.</p>
+
+<p class="lead">Дуб у славян — его древо, громовой удар разламывает старое, чтобы пустилось новое. Каждый пакет, сброшенный на границе, — расколотый дуб: предупреждение остальным.</p>
+      <p class="turn">…и гром превращается в правила фильтра</p>
+      <p class="lead">В пантеоне лаборатории <b>Перун — сетевой шлюз и брандмауэр</b>. На нём MikroTik: NAT, проброс портов, цепочки firewall, rate-limit на краю. Он же раздаёт адреса DHCP, держит карту DNS для имён .home и ставит VLAN-теги на порты — сегментация, которую вы нарезали, начинается с него. Он первым встречает трафик из внешнего мира и первым его судит.</p>
+      <p class="lead">Его правда проверяется не взглядом, а счётчиками: правила дропают, соединения считаются, задержка не уходит в небо. Если Перун молчит — молчит вся граница.</p>
+      <div class="btns">
+        <a class="btn btn-blue" href="http://perun.home.lan" target="_blank" rel="noopener">Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-perun">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="perun-note">Живой бог: его спрашивают через REST — <code>/rest/system/resource</code>. Впишите адрес роутера в поле ниже — кнопка скажет честно.</p>
+<input class="url-in" id="perun-url" type="text" placeholder="http://perun.home.lan" spellcheck="false">
+      <section class="panel fade"><h2>Путь пакета</h2><p class="ph">От внешнего мира к службе — четыре шага, одна граница.</p><div class="flow"><div class="fnode"><b>Приход</b><span>пакет идёт из внешнего мира</span></div><div class="farrow">&rarr;</div><div class="fnode"><b>Суд</b><span>firewall filter: принять или дропнуть</span></div><div class="farrow">&rarr;</div><div class="fnode"><b>Развязка</b><span>NAT и проброс портов</span></div><div class="farrow">&rarr;</div><div class="fnode"><b>Дом</b><span>адрес получен — служба приняла</span></div></div><div class="frule">правило пути: вход извне — только через <b>Перуна</b>, дальше — по его воле</div></section>
+<section class="panel fade"><h2>Реестр границы</h2><p class="ph">Чем держит вход: службы Перуна в одном перечне.</p><div class="tblwrap"><table><thead><tr><th>Служба</th><th>Что делает</th><th>Сейчас</th></tr></thead><tbody><tr><td>NAT и пробросы</td><td>внешние порты ведут внутрь дома</td><td>сейчас</td></tr><tr><td>firewall-цепочки</td><td>молния на границе: input, forward, дроп</td><td>сейчас</td></tr><tr><td>DHCP</td><td>раздаёт адреса богам</td><td>сейчас</td></tr><tr><td>DNS-карта .home</td><td>имена пантеона отвечают в доме</td><td>сейчас</td></tr><tr><td>VLAN-теги</td><td>кольца нарезаются на портах</td><td>нарезается</td></tr><tr><td>rate-limit</td><td>гроза на краю при скачке трафика</td><td>нарезается</td></tr></tbody></table></div></section>
+<section class="panel fade"><h2>Свитки пограничника</h2><p class="ph">Три свитка: граница, развязки и память конфига.</p><div class="lbl">Свиток первый · граница</div><code class="blk"># что правило судит — и сколько раз судило
+/ip firewall filter print
+/ip firewall filter print stats
+
+# здоровье самого Перуна
+/system resource print</code><div class="lbl">Свиток второй · развязки</div><code class="blk"># как пакет меняет путь
+/ip firewall nat print
+
+# проброс порта внутрь дома — с комментарием:
+/ip firewall nat add chain=dstnat \
+  in-interface=wan protocol=tcp dst-port=NNNN \
+  action=dst-nat to-addresses=АДРЕС comment=&quot;смысл проброса&quot;</code><div class="lbl">Свиток третий · адреса и имена</div><code class="blk"># кто получил адрес
+/ip dhcp-server lease print
+
+# имена пантеона
+/ip dns static print
+
+# память границы: конфиг наружу — на Рода
+/export file=perun</code><div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5" stroke-linecap="round"/></svg><span><b>Перун не кормит чужих.</b> WinBox (8291), SSH (22) и API (8728/8729) отвечают только изнутри дома. Снаружи управление молчит: граница, которую видно с той стороны, — уже не граница.</span></div><div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5" stroke-linecap="round"/></svg><span><b>Новая молния — сначала в журнал.</b> Правило без счётчика и лога — молчаливый гром. Перед тем как менять цепочку, гляньте <code>print stats</code>: иначе можно отрубить себе путь домой.</span></div></section>
+<section class="panel fade"><h2>Путь границы: фазы</h2><p class="ph">Граница уже стоит — путь ей уплотняться.</p><div class="phases"><div class="phase"><h4>Фаза 1 · сейчас</h4><p>Базовая граница живёт: NAT, DHCP, DNS-карта .home, правила filter — вручную.</p></div><div class="phase"><h4>Фаза 2 · кольца</h4><p>VLAN-сегментация: test, lab и home разделены на портах — боги за стенами.</p></div><div class="phase"><h4>Фаза 3 · телеметрия</h4><p>Счётчики и логи дропов текут в Аргус: гром виден из глаз, а не на память.</p></div></div></section>
+      <section class="panel fade"><h2>Чек-лист Перун</h2><p class="ph">Каждый пункт — один виток судьбы. Отмечай кликом — страница запомнит.</p><p class="count" id="perun-count">Закрыто: 0 из 10</p><ul class="check" id="perun-checklist"><li data-k="c1"><span class="box"></span><span class="t">WinBox и SSH отвечают изнутри<span class="s">граница живая</span></span></li><li data-k="c2"><span class="box"></span><span class="t">/rest/system/resource отвечает<span class="s">REST-око смотрит</span></span></li><li data-k="c3"><span class="box"></span><span class="t">NAT-правила подписаны комментариями<span class="s">через месяц поймёшь, зачем они</span></span></li><li data-k="c4"><span class="box"></span><span class="t">Пробросы пересчитаны: наружу открыт только нужный<span class="s">дверей меньше — дом целее</span></span></li><li data-k="c5"><span class="box"></span><span class="t">DHCP-аренда сходится с реестром Рода<span class="s">боги при своих адресах</span></span></li><li data-k="c6"><span class="box"></span><span class="t">DNS-карта .home отвечает из всех колец<span class="s">имя доходит отовсюду</span></span></li><li data-k="c7"><span class="box"></span><span class="t">VLAN-теги на портах нарезаны<span class="s">кольца отделены стенами</span></span></li><li data-k="c8"><span class="box"></span><span class="t">8291, 22, 8728/8729 закрыты от интернета<span class="s">управление не кормит чужих</span></span></li><li data-k="c9"><span class="box"></span><span class="t">Новое правило сначала с логом<span class="s">молния бьёт по журналу, а не вслепую</span></span></li><li data-k="c10"><span class="box"></span><span class="t">Счётчики и дропы текут в Аргус<span class="s">гром виден из глаз</span></span></li></ul></section>
+    </div>
+  </div>
+  <footer>
+    <p>Границу держит Перун — остальное делают боги.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; MikroTik RouterOS &middot; 31.12.2026</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById("check-perun");
+  var note = document.getElementById("perun-note");
+  var inp = document.getElementById("perun-url");
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — граница молчит";
+      });
+    });
+  }
+  btn.addEventListener("click", function(){
+    var URL = (inp.value || "").trim().replace(/\/+$/, "");
+    if(!URL){
+      note.textContent = "адрес не вписан — впиши адрес своего роутера выше, кнопка скажет честно";
+      return;
+    }
+    btn.disabled = true;
+    note.textContent = "прислушиваюсь…";
+    fetchStatus(URL + "/rest/system/resource").then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+  var list = document.getElementById("perun-checklist");
+  var count = document.getElementById("perun-count");
+  var KEY = "perun-checklist";
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из " + list.children.length;
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

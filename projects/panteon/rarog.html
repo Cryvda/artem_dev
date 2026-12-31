@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рарог — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#0d0f14; --panel:#141821; --panel2:#1a1f2b; --line:#2a3140;
+  --gold:#d4a24a; --gold2:#f0c674; --text:#d8dde6; --dim:#8b93a3;
+  --green:#7ec98f; --amber:#e0a458; --red:#d97878; --mono:'JetBrains Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'PT Sans','Segoe UI',sans-serif;line-height:1.6}
+a{color:var(--gold2);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.layout>*{min-width:0}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.crumbs{font-size:.85rem;color:var(--dim);margin-bottom:18px}
+.crumbs a{color:var(--dim)}
+.crumbs b{color:var(--gold2)}
+h1{font-size:1.9rem;color:var(--gold2);letter-spacing:.5px}
+.sub{color:var(--dim);font-size:.95rem;margin:4px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:20px;max-width:100%}
+.section h2{color:var(--gold);font-size:1.15rem;margin-bottom:10px}
+.section p{margin:8px 0}
+.lead{color:var(--text)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;border:1px solid var(--gold);
+     background:transparent;color:var(--gold2);font-family:var(--mono);font-size:.85rem;cursor:pointer}
+.btn:hover{background:rgba(212,162,74,.12)}
+.btn.ghost{border-color:var(--line);color:var(--dim)}
+.hint{font-size:.78rem;color:var(--dim);font-family:var(--mono)}
+.attr{margin-top:16px}
+.attr .a{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.attr .a .ic{flex:0 0 26px;height:26px;border-radius:6px;background:rgba(212,162,74,.12);
+     display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:14px}
+.attr .a b{color:var(--gold2);font-weight:600}
+.attr .a span{color:var(--dim);font-size:.88rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:.85rem;margin:12px 0}
+.flow .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--gold2)}
+.flow .arrow{color:var(--gold)}
+.rule{border-left:3px solid var(--gold);padding:8px 14px;background:rgba(212,162,74,.06);
+      border-radius:0 8px 8px 0;margin:12px 0;font-style:italic;color:var(--text)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:var(--panel2);color:var(--gold2);font-weight:600}
+td code{font-family:var(--mono);font-size:.85rem;color:var(--gold2)}
+.scroll{background:#0a0c10;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow-x:auto}
+.scroll .cap{font-family:var(--mono);font-size:.75rem;color:var(--dim);margin-bottom:8px}
+pre{font-family:var(--mono);font-size:.82rem;color:var(--text);white-space:pre;overflow-x:auto;max-width:100%}
+.warnbox{border:1px solid var(--amber);border-left:4px solid var(--amber);background:rgba(224,164,88,.07);
+     border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:.92rem}
+.warnbox b{color:var(--amber)}
+.phases .ph{display:flex;gap:12px;margin:10px 0}
+.phases .ph .n{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid var(--gold);
+     color:var(--gold2);display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.checklist{list-style:none}
+.checklist li{padding:7px 0;border-top:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+.checklist input{margin-top:4px;accent-color:var(--gold)}
+.checklist .done{color:var(--dim);text-decoration:line-through}
+.counter{font-family:var(--mono);color:var(--gold2);font-size:.85rem;margin:8px 0}
+.note{font-size:.82rem;color:var(--dim)}
+.illu{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0c10}
+.foot{margin-top:30px;text-align:center;color:var(--dim);font-size:.8rem}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.fade.visible{opacity:1;transform:none}
+.status-ok{color:var(--green);font-family:var(--mono);font-size:.85rem}
+.status-bad{color:var(--amber);font-family:var(--mono);font-size:.85rem}
+</style></head>
+<body>
+<div class="wrap">
+<div class="layout">
+
+<!-- ЛЕВАЯ КОЛОНКА -->
+<div>
+<div class="panel illu">
+<svg viewBox="0 0 300 360" width="100%" xmlns="http://www.w3.org/2000/svg">
+<rect width="300" height="360" fill="#0a0c10"/>
+<g fill="#f0c674" opacity=".5">
+<circle cx="30" cy="36" r="1.2"/><circle cx="70" cy="22" r="1"/><circle cx="120" cy="44" r="1.3"/>
+<circle cx="180" cy="26" r="1"/><circle cx="240" cy="40" r="1.2"/><circle cx="270" cy="20" r="1"/>
+<circle cx="52" cy="66" r="1"/><circle cx="255" cy="70" r="1.1"/>
+</g>
+<text x="150" y="30" text-anchor="middle" font-family="monospace" font-size="11" fill="#8b93a3">rarog · ansible · ssh 22</text>
+<!-- сокол -->
+<g>
+<path d="M150 62 C 120 70, 96 92, 88 122 C 84 140, 92 156, 106 164 C 96 178, 96 198, 108 212 L 150 214 L 192 212 C 204 198, 204 178, 194 164 C 208 156, 216 140, 212 122 C 204 92, 180 70, 150 62 Z" fill="#1a1f2b" stroke="#e0a458" stroke-width="1.6"/>
+<!-- крылья пламенем -->
+<path d="M92 108 C 66 104, 48 120, 42 146 C 60 140, 76 142, 88 152 Z" fill="none" stroke="#e0a458" stroke-width="1.5"/>
+<path d="M208 108 C 234 104, 252 120, 258 146 C 240 140, 224 142, 212 152 Z" fill="none" stroke="#e0a458" stroke-width="1.5"/>
+<circle cx="138" cy="112" r="3" fill="#f0c674"/><circle cx="162" cy="112" r="3" fill="#f0c674"/>
+<path d="M144 126 L156 126 L150 136 Z" fill="#d4a24a"/>
+<!-- когти -->
+<path d="M134 214 l-4 12 M150 214 l0 12 M166 214 l4 12" stroke="#d4a24a" stroke-width="2" stroke-linecap="round"/>
+</g>
+<!-- искры-огонь под соколом -->
+<g fill="#e0a458">
+<circle cx="110" cy="240" r="2"/><circle cx="126" cy="234" r="1.4"/>
+<circle cx="150" cy="242" r="2.2"/><circle cx="174" cy="234" r="1.4"/><circle cx="190" cy="240" r="2"/>
+</g>
+<!-- цели -->
+<g font-family="monospace" font-size="9">
+<rect x="46" y="272" width="60" height="34" rx="5" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<text x="76" y="288" text-anchor="middle" fill="#d8dde6">janus</text><text x="76" y="300" text-anchor="middle" fill="#7ec98f">ssh ok</text>
+<rect x="120" y="272" width="60" height="34" rx="5" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<text x="150" y="288" text-anchor="middle" fill="#d8dde6">docker</text><text x="150" y="300" text-anchor="middle" fill="#7ec98f">ssh ok</text>
+<rect x="194" y="272" width="60" height="34" rx="5" fill="#141821" stroke="#7ec98f" stroke-width="1.3"/>
+<text x="224" y="288" text-anchor="middle" fill="#d8dde6">paw</text><text x="224" y="300" text-anchor="middle" fill="#7ec98f">ssh ok</text>
+</g>
+<text x="150" y="336" text-anchor="middle" font-family="monospace" font-size="10" fill="#d4a24a">rarog · сокол-огонь</text>
+<text x="150" y="352" text-anchor="middle" font-family="monospace" font-size="9" fill="#8b93a3">целям нужен только ssh</text>
+</svg></div>
+
+<div class="panel attr">
+<div class="a"><div class="ic">&#10148;</div><div><b>Крылья</b><br><span>ansible-playbook: один приказ — по всем машинам сразу</span></div></div>
+<div class="a"><div class="ic">&#10022;</div><div><b>Свиток состояний</b><br><span>инвентарь и роли: описано, как должно быть — а не как быть</span></div></div>
+<div class="a"><div class="ic">&#9672;</div><div><b>Око до удара</b><br><span> --check и --diff: просмотр приказа до его исполнения</span></div></div>
+<div class="a"><div class="ic">&#10058;</div><div><b>Огонь не жжёт</b><br><span>идемпотентность: второй пролёт не меняет ничего</span></div></div>
+</div>
+</div>
+
+<!-- ПРАВАЯ КОЛОНКА -->
+<div>
+<div class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#forge">Кузня</a> &rarr; <b>Рарог</b></div>
+
+<h1>Рарог</h1>
+<div class="sub">сокол-огонь · Ansible, автоматизация · работает снаружи</div>
+
+<div class="section">
+<p class="lead">Рарог — сокол, рождённый из искры Сварогова молота. В пантеоне он <b>разносит приказы кузни</b>: Ansible описывает, каким должно быть состояние машин, — и Рарог приводит их к нему. Ему не нужна своя ВМ: сокол сидит на любой из ваших машин и летит по SSH.</p>
+<p>Тело лёгкое и почти готово: ansible ставится за вечер на домашний ПК или в контейнер. Слот не нужен — сокол не занимает место в стойке.</p>
+<div class="btnrow">
+<button class="btn ghost" data-cmd="ansible all -m ping">Скопировать: ping целей</button>
+<button class="btn ghost" data-cmd="ansible-playbook site.yml --check --diff">Скопировать: просмотр приказа</button>
+</div>
+<div class="hint">у сокола нет веб-морды — приказы проверяют и шлют из терминала</div>
+<div id="copy-note" class="status-ok"></div>
+</div>
+
+
+<div class="section fade">
+<h2>Путь огня</h2>
+<div class="flow"><span class="node">Сварог</span><span class="arrow">&rarr;</span><span class="node">Рарог</span><span class="arrow">&rarr;</span><span class="node">Машины</span></div><div class="rule">Кузня сковала артефакт — Рарог разнёс его по машинам. Сокол описывает состояние, а не шаги: в свитке написано, каково быть машине, а не что с ней сделать.</div>
+</div>
+
+<div class="section fade">
+<h2>Цели сокола</h2>
+<table>
+<tr><th>Цель</th><th>Что она получает</th><th>Доступ</th></tr>
+<tr><td>janus (ВМ)</td><td>обновления, config-файлы, сервисы</td><td>SSH-ключ</td></tr>
+<tr><td>docker host</td><td>compose-файлы, перезапуск контейнеров</td><td>SSH-ключ</td></tr>
+<tr><td>paw</td><td>обновления, чистка дисков</td><td>SSH-ключ</td></tr>
+</table>
+<p class="note">Инвентарь лежит в git рядом с ролями — у каждой цели своё место в свитке состояний.</p>
+</div>
+
+<div class="section fade">
+<h2>Свитки</h2>
+<div class="scroll"><div class="cap">свиток I · инвентарь: кто на войне</div>
+<pre>[vms]
+janus ansible_host=10.0.0.x ansible_user=you
+docker ansible_host=10.0.0.y ansible_user=you
+paw    ansible_host=10.0.0.z ansible_user=you
+
+[vms:vars]
+ansible_python_interpreter=/usr/bin/python3</pre></div><div class="scroll"><div class="cap">свиток II · приказ: свиток состояния</div>
+<pre>- hosts: vms
+  become: yes
+  tasks:
+    - name: время ходит по Числобогу
+      lineinfile:
+        path: /etc/systemd/timesyncd.conf
+        regexp: "^NTP="
+        line: "NTP=chislo.home"
+    - name: страж не спит (fail2ban)
+      apt: { name: fail2ban, state: present }</pre></div><div class="scroll"><div class="cap">свиток III · дисциплина: проверить, увидеть, шевельнуть</div>
+<pre>ansible all -m ping                       # все живы?
+ansible-playbook site.yml --check --diff   # что изменится?
+ansible-playbook site.yml                  # исполнить приказ</pre></div>
+</div>
+
+<div class="section fade">
+<h2>Границы роли</h2>
+<div class="warnbox"><b>Рарог — не страж и не кузня.</b> Сокол приносит приказ, но не стоит на воротах (это Перуна, Симаргла и Цербера дело) и не собирает артефакты (куй — Сварог). Он также не умеет того, чего не написано в свитке: всё, что руками, — не автоматизация.</div>
+<div class="warnbox"><b>Сокол не жжёт по дважды.</b> Проверяйте каждый новый приказ через --check --diff: рарог добр и точен, но дурной свиток он исполнит так же рьяно, как добрый.</div>
+</div>
+
+<div class="section fade phases">
+<h2>Фазы</h2>
+<div class="ph"><div class="n">1</div><div><b>Перо:</b> ansible поставлен, инвентарь записан, все цели отвечают на ping.</div></div>
+<div class="ph"><div class="n">2</div><div><b>Полёт:</b> первый playbook применён, состояние машин записано в git, изменения идут только через сокола.</div></div>
+<div class="ph"><div class="n">3</div><div><b>Огонь в кузне:</b> деплой связан с Сварогом — качалка сковала образ, сокол разнёс по машинам.</div></div>
+</div>
+
+<div class="section fade">
+<h2>Чек-лист · 10 пунктов</h2>
+<div class="counter" id="rarog-count">Закрыто: 0 из 10</div>
+<ul class="checklist" id="rarog-checklist">
+<li><label><input type="checkbox">Ansible поставлен и отвечает: ansible --version не пуст</label></li>
+<li><label><input type="checkbox">Инвентарь записан в git рядом с ролями</label></li>
+<li><label><input type="checkbox">Все цели отвечают на ansible all -m ping зелёным</label></li>
+<li><label><input type="checkbox">SSH-ключи разложены, пароль не спрашивается</label></li>
+<li><label><input type="checkbox">Первый playbook применён на janus и docker host</label></li>
+<li><label><input type="checkbox">Проверка приказа перед исполнением вошла в привычку (--check --diff)</label></li>
+<li><label><input type="checkbox">Свитки состояний идемпотентны: второй пролёт ничего не меняет</label></li>
+<li><label><input type="checkbox">Секреты в свитках не светятся (или ansible-vault)</label></li>
+<li><label><input type="checkbox">Деплой связан с кузней: после сборки Рарог разносит образ</label></li>
+<li><label><input type="checkbox">Изменения на машинах идут только через сокола — руками больше не правится</label></li>
+</ul>
+<p class="note">Отметки живут в браузере. Отметил пункт — ткнул, снял — тоже.</p>
+</div>
+
+<div class="foot">Пантеон домашней лаборатории · Рарог · сокол описывает, машина исполняет</div>
+</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  // fade
+  var obs = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target);} });
+  },{threshold:.05,rootMargin:"0px 0px -20px 0px"});
+  document.querySelectorAll('.fade').forEach(function(el){ obs.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll('.fade:not(.visible)').forEach(function(el){ el.classList.add('visible'); });
+  }, 3000);
+
+  // checklist
+  var KEY='rarog-checklist', boxes=document.querySelectorAll('#rarog-checklist input'), cnt=document.getElementById('rarog-count');
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+  function paint(){
+    var st=load(), n=0;
+    boxes.forEach(function(b,i){ b.checked=!!st[i]; if(b.checked)n++; b.parentElement.parentElement.className = b.checked?'done':''; });
+    cnt.textContent='Закрыто: '+n+' из '+boxes.length;
+  }
+  boxes.forEach(function(b,i){
+    b.addEventListener('change',function(){ var st=load(); st[i]=b.checked; localStorage.setItem(KEY,JSON.stringify(st)); paint(); });
+  });
+  paint();
+
+  // копирование команд
+  var note=document.getElementById('copy-note');
+  function copy(cmd){
+    function done(ok){ note.textContent = ok ? 'команда скопирована в буфер: ' + cmd : 'команда: ' + cmd; }
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=cmd; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(true); } catch(e){ done(false); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cmd).then(function(){ done(true); }, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll('button[data-cmd]').forEach(function(b){
+    b.addEventListener('click', function(){ copy(b.getAttribute('data-cmd')); });
+  });
+})();
+</script>
+
+</body>
+</html>

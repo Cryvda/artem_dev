@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Святовит — Пантеон домашней лаборатории</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg2:#161b22;
+    --panel:#1c2330;
+    --line:#2c3644;
+    --text:#dbe2ec;
+    --dim:#8b98a9;
+    --accent:#4da3ff;
+    --accent2:#79c0ff;
+    --gold:#e0b84a;
+    --green:#4ade80;
+    --orange:#f5a623;
+    --red:#ef5350;
+    --serif:"PT Serif", Georgia, "Times New Roman", serif;
+    --sans:"PT Sans", Arial, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.65;
+  }
+  a{color:var(--accent2); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  .crumbs{
+    max-width:1180px; margin:0 auto;
+    padding:20px 28px 0;
+    font-size:14px; color:var(--dim);
+  }
+  .crumbs a{color:var(--dim);}
+  .crumbs a:hover{color:var(--accent2);}
+  .crumbs span[aria-hidden]{margin:0 8px; color:var(--line);}
+
+  .page{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 28px 80px;
+    display:grid;
+    grid-template-columns:minmax(320px,460px) 1fr;
+    gap:48px;
+    align-items:start;
+  }
+
+  /* ---------- левая половина: образ ---------- */
+  .figure{
+    position:static;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--bg2);
+  }
+  .figure svg{display:block; width:100%; height:auto;}
+  .figure figcaption{
+    padding:14px 18px;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:15px;
+    color:var(--dim);
+    border-top:1px solid var(--line);
+  }
+  .figure figcaption b{color:var(--text); font-style:normal;}
+
+  .sigil{
+    margin-top:20px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--bg2);
+    padding:18px 20px;
+  }
+  .sigil h3{
+    font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--dim); margin-bottom:12px;
+  }
+  .sigil ul{list-style:none; display:grid; gap:10px;}
+  .sigil li{display:flex; gap:12px; align-items:center; font-size:15px;}
+  .sigil svg{flex:none;}
+
+  /* ---------- правая половина: текст ---------- */
+  .story h1{
+    font-family:var(--serif);
+    font-size:42px; line-height:1.15;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .story .subtitle{
+    color:var(--dim);
+    font-size:16px;
+    margin-bottom:28px;
+  }
+  .story .subtitle b{color:var(--gold); font-weight:400; letter-spacing:.06em;}
+
+  .legend p{margin-bottom:16px; max-width:64ch;}
+  .legend .lead{
+    font-family:var(--serif);
+    font-size:20px; line-height:1.6;
+    color:var(--text);
+  }
+  .legend p + p{color:#c4cdd8;}
+
+  .gate{
+    margin:44px 0;
+    height:1px; border:0;
+    background:linear-gradient(90deg, transparent, var(--gold) 50%, transparent);
+    opacity:.7;
+  }
+  .bridge{
+    font-size:13px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 14px;
+    font-family:var(--serif);
+  }
+
+  .service{max-width:64ch;}
+  .service p{margin-bottom:16px; color:#c4cdd8;}
+  .service p b{color:var(--text);}
+
+  .facts{
+    margin:26px 0 0;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--panel);
+    overflow:hidden;
+  }
+  .facts dl{
+    display:grid;
+    grid-template-columns:max-content 1fr;
+  }
+  .facts dt, .facts dd{
+    padding:11px 18px;
+    font-size:15px;
+    border-bottom:1px solid var(--line);
+  }
+  .facts dt{
+    color:var(--dim);
+    background:rgba(255,255,255,.02);
+    border-right:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .facts dd{font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; font-size:14px;}
+  .facts dt:last-of-type, .facts dd:last-of-type{border-bottom:0;}
+  .facts code{
+    background:rgba(77,163,255,.12);
+    color:var(--accent2);
+    padding:1px 6px; border-radius:4px;
+    font-family:inherit;
+  }
+
+  .actions{
+    margin-top:30px;
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:13px 26px;
+    border-radius:10px;
+    font-size:16px; font-family:var(--sans); font-weight:700;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+  .btn-goto{
+    background:linear-gradient(180deg, #2f81f7, #1f6feb);
+    color:#fff;
+    box-shadow:0 4px 18px rgba(47,129,247,.25);
+  }
+  .btn-goto:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(47,129,247,.4);}
+  .btn-check{
+    background:var(--bg2);
+    color:var(--text);
+    border-color:var(--line);
+  }
+  .btn-check:hover{border-color:var(--gold); color:var(--gold);}
+  .btn:disabled{opacity:.5; cursor:wait; transform:none;}
+
+  .verdict{
+    margin-top:14px;
+    display:none;
+    align-items:center; gap:12px;
+    font-size:15px;
+    padding:12px 16px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--panel);
+  }
+  .verdict .dot{
+    flex:none; width:12px; height:12px; border-radius:50%;
+    background:var(--dim);
+  }
+  .verdict.ok{display:flex; border-color:rgba(74,222,128,.4);}
+  .verdict.ok .dot{background:var(--green); box-shadow:0 0 10px rgba(74,222,128,.7);}
+  .verdict.warn{display:flex; border-color:rgba(245,166,35,.4);}
+  .verdict.warn .dot{background:var(--orange); box-shadow:0 0 10px rgba(245,166,35,.7);}
+  .verdict.err{display:flex; border-color:rgba(239,83,80,.4);}
+  .verdict.err .dot{background:var(--red); box-shadow:0 0 10px rgba(239,83,80,.7);}
+
+  /* ---------- секции хранилища ---------- */
+  .store{max-width:72ch;}
+  .section{
+    margin-top:44px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--bg2);
+    overflow:hidden;
+  }
+  .section > h2{
+    font-family:var(--serif);
+    font-size:22px;
+    padding:18px 24px 4px;
+  }
+  .section .note{
+    padding:0 24px 14px;
+    color:var(--dim);
+    font-size:15px;
+  }
+  .section .inner{padding:6px 24px 24px;}
+  .section p{margin-bottom:12px; color:#c4cdd8; max-width:70ch;}
+  .section p b{color:var(--text);}
+
+  table.grid{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14.5px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  table.grid th{
+    text-align:left;
+    font-size:12.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--dim);
+    background:rgba(255,255,255,.03);
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  table.grid td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+    color:#c4cdd8;
+  }
+  table.grid tr:last-child td{border-bottom:0;}
+  table.grid td b{color:var(--text);}
+  table.grid td:first-child{color:var(--text); white-space:nowrap;}
+  table.grid .mono{font-family:ui-monospace, Consolas, monospace; font-size:13.5px;}
+  .tag-on{color:var(--green);}
+  .tag-late{color:var(--orange);}
+  .tag-out{color:var(--red);}
+
+  pre.cfg{
+    background:#10161f;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    overflow-x:auto;
+    font-family:ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size:13.5px;
+    line-height:1.55;
+    color:#cfe1f5;
+    margin:0 0 6px;
+  }
+  pre.cfg .c{color:#6f7f93;}
+  .cfg-head{
+    font-size:13px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--gold); font-family:var(--serif);
+    margin:20px 0 8px;
+  }
+
+  .warnbox{
+    display:flex; gap:14px;
+    border:1px solid rgba(245,166,35,.35);
+    background:rgba(245,166,35,.06);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:16px;
+    font-size:15px;
+    color:#c4cdd8;
+  }
+  .warnbox.warn-gold{border-color:rgba(224,184,74,.4); background:rgba(224,184,74,.06);}
+  .warnbox b{color:var(--text);}
+  .warnbox svg{flex:none; margin-top:2px;}
+
+  .cards{display:grid; gap:14px;}
+  .card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:var(--panel);
+    padding:16px 18px;
+  }
+  .card h3{
+    font-family:var(--serif); font-size:18px;
+    margin-bottom:6px;
+  }
+  .card h3 span{
+    font-family:var(--sans);
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--dim);
+    margin-left:8px;
+  }
+  .card p{margin:0; color:#c4cdd8; font-size:15px;}
+
+  .vlan-cards{display:grid; gap:14px; margin-top:14px;}
+  .vlan-cards .card h3 em{color:var(--gold); font-style:normal;}
+
+  /* чек-лист */
+  .checklist{
+    list-style:none;
+    display:grid;
+    gap:8px;
+    counter-reset:chk;
+  }
+  .checklist li{
+    display:flex; gap:14px; align-items:flex-start;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--panel);
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .checklist li:hover{border-color:var(--gold);}
+  .checklist li.done{border-color:rgba(74,222,128,.4);}
+  .checklist li input{
+    position:absolute; opacity:0; pointer-events:none;
+  }
+  .checklist li .box{
+    flex:none; width:20px; height:20px; margin-top:2px;
+    border:1.6px solid var(--line);
+    border-radius:5px;
+    display:grid; place-items:center;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .checklist li.done .box{background:var(--green); border-color:var(--green);}
+  .checklist li .box svg{opacity:0; transition:opacity .15s ease;}
+  .checklist li.done .box svg{opacity:1;}
+  .checklist li .why{color:var(--dim); font-size:13.5px;}
+  .check-progress{
+    font-size:14px; color:var(--dim);
+    margin-bottom:14px;
+  }
+  .check-progress b{color:var(--gold);}
+
+  .reveal{opacity:1; transform:none;}
+  body.js .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease;}
+  body.js .reveal.seen{opacity:1; transform:none;}
+
+  .footer{
+    max-width:1180px; margin:0 auto;
+    padding:0 28px 40px;
+    color:var(--dim); font-size:14px;
+    border-top:1px solid var(--line);
+    padding-top:24px;
+  }
+  .footer code{
+    background:rgba(77,163,255,.12);
+    color:var(--accent2);
+    padding:1px 6px; border-radius:4px;
+  }
+
+  @media (max-width:880px){
+    .page{grid-template-columns:1fr; gap:32px;}
+    .figure{position:static;}
+    .story h1{font-size:34px;}
+    .facts dl{grid-template-columns:1fr;}
+    .facts dt{border-right:0; border-bottom:0;}
+    .facts dd{border-top:0;}
+    table.grid{display:block; overflow-x:auto;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    body.js .reveal{opacity:1; transform:none; transition:none;}
+    .btn, .btn-goto:hover{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="crumbs" aria-label="Навигация">
+  <a href="pantheon.html">Пантеон</a>
+  <span aria-hidden="true">→</span>
+  Врата и стражи
+  <span aria-hidden="true">→</span>
+  <b>Святовит</b>
+</nav>
+
+<main class="page">
+
+  <!-- ЛЕВАЯ ЧАСТЬ: образ бога -->
+  <div class="left">
+    <figure class="figure reveal" id="figure">
+      <svg viewBox="0 0 460 560" role="img" aria-label="Святовит: четырёхликий идол, из которого растут четыре дороги сети">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a2130"/>
+            <stop offset=".55" stop-color="#121a29"/>
+            <stop offset="1" stop-color="#0b1220"/>
+          </linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".38" r=".55">
+            <stop offset="0" stop-color="#e0b84a" stop-opacity=".34"/>
+            <stop offset=".6" stop-color="#b8933c" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#b8933c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8e9cb0"/>
+            <stop offset=".5" stop-color="#67788e"/>
+            <stop offset="1" stop-color="#4b5b70"/>
+          </linearGradient>
+          <linearGradient id="stone2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a7b4c6"/>
+            <stop offset="1" stop-color="#5d6e84"/>
+          </linearGradient>
+          <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdf6d8"/>
+            <stop offset="1" stop-color="#e0b84a"/>
+          </linearGradient>
+        </defs>
+
+        <!-- небо -->
+        <rect width="460" height="560" fill="url(#sky)"/>
+        <circle cx="230" cy="240" r="210" fill="url(#glow)"/>
+
+        <!-- тонкие линии-ветры по четырём сторонам -->
+        <g stroke="#2a3547" stroke-width="1.4" opacity=".9">
+          <path d="M40 60 h50 M50 72 h30 M34 84 h38" stroke-linecap="round"/>
+          <path d="M380 100 h46 M390 112 h26" stroke-linecap="round"/>
+          <path d="M36 470 h44 M46 482 h24" stroke-linecap="round"/>
+          <path d="M388 500 h40" stroke-linecap="round"/>
+        </g>
+
+        <!-- четыре дороги: свет уходит в четыре стороны -->
+        <g stroke-linecap="round" fill="none">
+          <path d="M230 176 L230 96" stroke="url(#ray)" stroke-width="3"/>
+          <path d="M230 502 L230 470" stroke="#4da3ff" stroke-width="2.4"/>
+          <path d="M155 342 L96 342" stroke="#2c3a4e" stroke-width="2.2"/>
+          <path d="M305 342 L364 342" stroke="#2c3a4e" stroke-width="2.2"/>
+        </g>
+        <!-- стрелки на концах -->
+        <g fill="#2c3a4e">
+          <path d="M96 342 l9 -5 v10 Z"/><path d="M364 342 l-9 -5 v10 Z"/>
+          <path d="M230 508 l-5 -9 h10 Z" fill="#4da3ff"/>
+        </g>
+        <path d="M230 92 l-5 9 h10 Z" fill="#e0b84a"/>
+
+        <!-- подписи дорог -->
+        <g font-family="PT Sans, Arial, sans-serif" font-size="11.5" fill="#8b98a9">
+          <text x="238" y="112">uplink · ISP</text>
+          <text x="242" y="534" fill="#79c0ff">лаборатория · VLAN 10</text>
+          <text x="150" y="330" text-anchor="end">дом</text>
+          <text x="150" y="345" text-anchor="end">основная сеть</text>
+          <text x="370" y="330">management</text>
+          <text x="370" y="345">VLAN 20</text>
+        </g>
+
+        <!-- идол -->
+        <g>
+          <!-- пьедестал -->
+          <rect x="158" y="466" width="144" height="42" rx="7" fill="url(#stone)" opacity=".95"/>
+          <rect x="158" y="466" width="144" height="8" rx="4" fill="#8e9cb0" opacity=".55"/>
+
+          <!-- ствол -->
+          <rect x="182" y="216" width="96" height="252" rx="8" fill="url(#stone)"/>
+          <!-- резные поясы -->
+          <g stroke="#3c4c61" stroke-width="2.4" opacity=".85">
+            <line x1="188" y1="286" x2="272" y2="286"/>
+            <line x1="188" y1="346" x2="272" y2="346"/>
+            <line x1="188" y1="406" x2="272" y2="406"/>
+          </g>
+          <!-- светлая грань -->
+          <rect x="186" y="216" width="12" height="252" rx="6" fill="#a7b4c6" opacity=".35"/>
+
+          <!-- навершие -->
+          <rect x="168" y="186" width="124" height="40" rx="10" fill="url(#stone2)"/>
+          <rect x="164" y="178" width="132" height="18" rx="9" fill="url(#stone2)"/>
+
+          <!-- четыре лика: лицевой и боковые -->
+          <g>
+            <ellipse cx="230" cy="196" rx="30" ry="24" fill="#b7c2d2"/>
+            <ellipse cx="230" cy="196" rx="30" ry="24" fill="none" stroke="#3c4c61" stroke-width="2"/>
+            <!-- глаза и борода -->
+            <circle cx="220" cy="192" r="3" fill="#2a3547"/>
+            <circle cx="240" cy="192" r="3" fill="#2a3547"/>
+            <path d="M218 206 q12 10 24 0" stroke="#2a3547" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- боковые лики -->
+            <path d="M196 190 q-12 6 0 14 q6 3 8 1 q-6 -8 0 -16 q-5 -2 -8 1 Z" fill="#8e9cb0" opacity=".9"/>
+            <path d="M264 190 q12 6 0 14 q-6 3 -8 1 q6 -8 0 -16 q5 -2 8 1 Z" fill="#8e9cb0" opacity=".9"/>
+          </g>
+        </g>
+
+        <!-- блик света на навершии -->
+        <ellipse cx="230" cy="188" rx="34" ry="8" fill="#fdf6d8" opacity=".14"/>
+      </svg>
+      <figcaption>«Четыре лица глядят в четыре стороны — и ни одна сеть не знает чужой дороги».
+      <b>Святовит</b> на страже ветки.</figcaption>
+    </figure>
+
+    <div class="sigil reveal">
+      <h3>Атрибуты</h3>
+      <ul>
+        <li>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.2" fill="#e0b84a"/>
+            <g fill="#e0b84a"><circle cx="12" cy="4.5" r="1.7"/><circle cx="19.5" cy="12" r="1.7"/><circle cx="12" cy="19.5" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/></g>
+          </svg>
+          <span>Четыре лика — четыре направления: лаба, дом, management, uplink</span>
+        </li>
+        <li>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4 h11 l4 4 -4 4 H5 Z M7 12 v8 M7 16 h7 v4 h-7 Z" fill="none" stroke="#8fa2ba" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span>Меч — правило drop в фильтре: по умолчанию никого</span>
+        </li>
+        <li>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3 q6 4 12 0 v8 q0 7 -6 10 q-6 -3 -6 -10 Z" fill="none" stroke="#4da3ff" stroke-width="1.9" stroke-linejoin="round"/>
+          </svg>
+          <span>Рог — trunk: тегированный VLAN 10 через коммутатор</span>
+        </li>
+        <li>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19 q0-7 5-9 l1-4 3 2 -2 3 q6 2 7 8" fill="none" stroke="#4ade80" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="6.5" cy="18" r="1.6" fill="#4ade80"/><circle cx="18" cy="18.5" r="1.6" fill="#4ade80"/>
+          </svg>
+          <span>Белый конь — предзнаменование: первая авария как знак к закупке</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ПРАВАЯ ЧАСТЬ: легенда → сервис -->
+  <article class="story">
+    <h1 class="reveal">Святовит</h1>
+    <p class="subtitle reveal">Четырёхликий страж · <b>второй барьерный микротик, шлюз лабораторной ветки, firewall изоляции</b> · MikroTik — закупка отложена</p>
+
+    <div class="legend">
+      <p class="lead reveal">На острове Рюген, в деревянном храме Арконы, стоял идол с четырьмя лицами: Святовит смотрел на все стороны мира разом и потому не пропускал ничего мимо. Он был богом войны и света, а его сакральный белый конь по утрам решал, идти ли войску в поход: шаг коня через копья читали как волю бога.</p>
+      <p class="reveal">В 1168 году храм сгорел, и идол пал под ударами датского короля Вальдемара. Но суть уцелела: Святовит остался богом, у которого есть роль, — и лишь тело подыскивается заново. В лаборатории это буквально записано на скрижали Рода: <em>Святовит — отложенная роль, не купленное железо</em>.</p>
+      <p class="reveal">Четыре лика здесь — четыре направления трафика: лаборатория, дом, management, uplink. Идол из мифа знал все четыре стороны; его тело в сети будет знать каждую дорогу — и молчать о тех, куда дороги нет.</p>
+    </div>
+
+    <hr class="gate reveal">
+    <p class="bridge reveal">…и четыре лика становятся правилами фильтра</p>
+
+    <div class="service">
+      <p class="reveal">В пантеоне лаборатории <b>Святовит — младший страж и шлюз ветки</b>. Зеркало Перуна в изоляции: терминирует VLAN 10, раздаёт DHCP лабе, судит каждый кадр на границе. Его сила — не в новых дорогах, а в том, что он их не знает: из лабы в основную сеть по умолчанию — drop. Спор о втором микротике закрыт: барьер — его роль. Стрибогу она не нужна — тот несёт управление по воздуху и стеной не становится; Доля прядёт нити за вратами и в железе не нуждается.</p>
+      <p class="reveal">Пока тела нет, его суть живёт на Рода: конфиг написан, проверен логикой и ждёт import&rsquo;а. Когда придёт первая авария на головном роутере — белый конь шагнёт, и закупка перестанет быть желанием.</p>
+
+      <div class="facts reveal">
+        <dl>
+          <dt>Роль</dt><dd>второй барьер вотчины: шлюз лаборатории VLAN 10, firewall изоляции</dd>
+          <dt>Сервис</dt><dd>MikroTik RouterOS 7</dd>
+          <dt>Интерфейс</dt><dd>WinBox · SSH — только с VLAN 20</dd>
+          <dt>Порты</dt><dd>8291 · 22</dd>
+          <dt>Healthcheck</dt><dd><code>/system resource, vlan-tag pass</code></dd>
+          <dt>Узел</dt><dd>не закуплен — кандидат см. «Закупка»</dd>
+        </dl>
+      </div>
+
+      <div class="actions reveal">
+        <a class="btn btn-goto" href="pantheon.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 3 h7 v7 M21 3 l-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 5 H5 a2 2 0 0 0 -2 2 v12 a2 2 0 0 0 2 2 h12 a2 2 0 0 0 2 -2 v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          Перейти к сервису
+        </a>
+        <button class="btn btn-check" id="check" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12 l5 5 L21 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Проверить духа
+        </button>
+      </div>
+
+      <div class="verdict" id="verdict" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="verdict-text"></span>
+      </div>
+    </div>
+
+    <!-- СЕКЦИИ СВЯТОВИТА -->
+    <div class="store">
+
+      <div class="section reveal" id="topology">
+        <h2>Топология ветки</h2>
+        <p class="note">Святовит подключается не к Перуна, а к порту 2 коммутатора: тегированный VLAN 10 приходит к нему через GS108E. Перун не расширяется — вся проводная топология масштабируется коммутатором.</p>
+        <div class="inner">
+          <svg viewBox="0 0 690 300" role="img" aria-label="Ветка Святовита: транк через коммутатор к шлюзу лаборатории" style="width:100%; height:auto;">
+            <g font-family="PT Sans, Arial, sans-serif">
+              <rect x="30" y="34" width="190" height="56" rx="10" fill="rgba(74,163,255,.12)" stroke="#4da3ff"/>
+              <text x="125" y="57" fill="#dbe2ec" font-size="14" font-weight="700" text-anchor="middle">Перун · hAP ax lite</text>
+              <text x="125" y="75" fill="#8b98a9" font-size="11" text-anchor="middle">источник VLAN 10 и 20</text>
+
+              <path d="M220 62 L290 62" stroke="#e0b84a" stroke-width="2.6" fill="none"/>
+              <text x="255" y="52" fill="#e0b84a" font-size="11" text-anchor="middle">trunk</text>
+
+              <rect x="290" y="34" width="170" height="56" rx="10" fill="rgba(224,184,74,.1)" stroke="#e0b84a"/>
+              <text x="375" y="57" fill="#dbe2ec" font-size="14" font-weight="700" text-anchor="middle">Cudy GS108E</text>
+              <text x="375" y="75" fill="#8b98a9" font-size="11" text-anchor="middle">port 1: trunk · port 2: tagged 10</text>
+
+              <path d="M460 62 L530 62" stroke="#79c0ff" stroke-width="2.4" fill="none" stroke-dasharray="6 5"/>
+              <text x="495" y="52" fill="#79c0ff" font-size="11" text-anchor="middle">tagged VLAN 10</text>
+
+              <rect x="530" y="34" width="90" height="56" rx="10" fill="rgba(121,192,255,.08)" stroke="#79c0ff" stroke-dasharray="7 5"/>
+              <text x="575" y="57" fill="#dbe2ec" font-size="13" font-weight="700" text-anchor="middle">Святовит</text>
+              <text x="575" y="75" fill="#8b98a9" font-size="10.5" text-anchor="middle">тело — позже</text>
+
+              <path d="M575 90 L575 130" stroke="#79c0ff" stroke-width="2.2" fill="none" stroke-dasharray="6 5"/>
+              <rect x="470" y="130" width="210" height="60" rx="10" fill="#1c2330" stroke="#5a4d2a"/>
+              <text x="575" y="153" fill="#dbe2ec" font-size="12.5" font-weight="700" text-anchor="middle">Лаборатория · 10.10.0.0/24</text>
+              <text x="575" y="171" fill="#8b98a9" font-size="11" text-anchor="middle">Proxmox-зеркало · ВМ · k3s · Docker</text>
+
+              <rect x="30" y="130" width="200" height="60" rx="10" fill="#161b22" stroke="#2c3644"/>
+              <text x="130" y="153" fill="#dbe2ec" font-size="12.5" font-weight="700" text-anchor="middle">Основная сеть</text>
+              <text x="130" y="171" fill="#8b98a7" font-size="11" text-anchor="middle">дом: ПК · ноутбук · ТВ</text>
+
+                            <path d="M575 160 L575 208" stroke="#2c3a4e" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/>
+              <rect x="455" y="208" width="225" height="40" rx="10" fill="#10161f" stroke="#2c3644"/>
+              <text x="575" y="226" fill="#ef5350" font-size="11.5" text-anchor="middle" font-weight="700">из лабы в дом — drop по умолчанию</text>
+              <text x="575" y="241" fill="#8b98a9" font-size="10.5" text-anchor="middle">исключение: SSH до Януса (порт 22)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="section reveal" id="port">
+        <h2>Порт в GS108E</h2>
+        <div class="inner">
+          <table class="grid">
+            <tr><th>Порт</th><th>Куда</th><th>Режим</th><th>Зачем</th></tr>
+            <tr><td class="mono">1</td><td>Перун</td><td>trunk: tagged 10, 20</td><td>дорога тегов от головного стража</td></tr>
+            <tr><td class="mono">2</td><td>Святовит</td><td>trunk: tagged 10</td><td>единственный провод в ветку; позже можно добавить VLAN 20 — управление тем же кабелем</td></tr>
+            <tr><td class="mono">3–8</td><td>физические гости лабы (при появлении)</td><td>access: PVID 10</td><td>устройства, которым нужен лабораторный VLAN без тега</td></tr>
+          </table>
+          <p style="margin-top:12px; color:var(--dim); font-size:14.5px; max-width:70ch;">Нетегированный трафик на trunk-порту уходит в его PVID — держите PVID отдельным от лабораторного, чтобы случайно воткнутое устройство не очутилось в VLAN 10.</p>
+        </div>
+      </div>
+
+      <div class="section reveal" id="configs">
+        <h2>Конфиги Святовита</h2>
+        <p class="note">Конфиг уже написан и живёт на Рода. Железка, которая придёт, зальёт его одной командой.</p>
+        <div class="inner">
+          <p class="cfg-head">Изоляция ветки (RouterOS 7)</p>
+          <pre class="cfg"><span class="c"># Святовит: шлюз лаборатории, VLAN 10</span>
+/ip firewall filter
+<span class="c"># правило-1: accept ДО общего запрета — иначе дорога до Януса мертва</span>
+add chain=forward src-address=10.10.0.0/24 dst-address=&lt;IP Януса&gt; \
+    protocol=tcp dst-port=22 action=accept comment="SSH до Януса"
+<span class="c"># правило-2: всё прочее из лабы в основную сеть — запрет</span>
+add chain=forward in-interface=ether1 out-interface=bridge action=drop \
+    comment="из лабы в основную сеть — запрещено"
+<span class="c"># правила 3-4: управление самим Святовитом — только с VLAN 20</span>
+add chain=input in-interface=vlan20 action=accept \
+    comment="WinBox/SSH к Святовиту — только с VLAN 20"
+add chain=input in-interface=ether1 action=drop \
+    comment="всё прочее к самому Святовиту — запрет"</pre>
+
+          <p class="cfg-head">Экспорт и восстановление</p>
+          <pre class="cfg"><span class="c"># на живой железке — выгрузка на Род</span>
+/export file=svyatovit
+<span class="c"># на новой железке — восстановление из Рода</span>
+/import file-name=svyatovit.rsc</pre>
+
+          <div class="warnbox">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f5a623" stroke-width="2"/><path d="M12 7 v5 l4 3" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><b>backup ≠ export.</b> Бинарный бэкап восстанавливается только на ту же модель и версию RouterOS. Экспорт — читаемый текст, переносимый между моделями: для Рода это основной формат.</span>
+          </div>
+          <div class="warnbox">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f5a623" stroke-width="2"/><path d="M12 7 v5 l4 3" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><b>VLAN 20 в транке ещё нет.</b> Порт 2 коммутатора сейчас тегирует только VLAN 10 — управляемого пути к Святовиту пока не существует. Правило под vlan20 заработает, когда VLAN 20 добавят в транк этого порта — тогда же включится и «управление тем же кабелем» из таблицы портов.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section reveal" id="phases">
+        <h2>План фаз</h2>
+        <div class="inner">
+          <div class="cards">
+            <div class="card">
+              <h3>Фаза 1<span>сейчас, без новых денег</span></h3>
+              <p>Safe Mode на Перуна → vlan-filtering, VLAN 10 и 20 → trunk на ether2 → 802.1Q на GS108E. Лаборатория живёт как VLAN за Перуном; CHR остаётся шлюзом ВМ до миграции.</p>
+            </div>
+            <div class="card">
+              <h3>Фаза 2<span>пожить и посмотреть</span></h3>
+              <p>Сеть уже не держится на виртуалке: маршрутизация ВМ — на железе. Наблюдать: если эксперименты в лабе заставляют постоянно бояться задеть основную сеть — Святовит оправдан.</p>
+            </div>
+            <div class="card">
+              <h3>Фаза 3<span>закупка (по необходимости)</span></h3>
+              <p>Кандидат приобретается, конфиг с Рода заливается import&rsquo;ом, тегированный VLAN 10 приходит через порт 2 GS108E. «Святовит — отложенная роль, не купленное железо». Кощей (PBS) в очереди приоритетнее.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section reveal" id="buy">
+        <h2>Закупка: кандидаты</h2>
+        <p class="note">Цены зафиксированы 29.12.2026 — перед покупкой сверить.</p>
+        <div class="inner">
+          <table class="grid">
+            <tr><th>Кандидат</th><th>Где</th><th>Цена</th><th>Плюсы</th><th>Минусы</th></tr>
+            <tr><td class="mono">hEX RB750Gr3</td><td>б/у · Авито</td><td>1 750–4 000 ₽</td><td>RouterOS 7, гигабит, 5 портов; без Wi-Fi, который тут не нужен</td><td>б/у: смотреть uptime, температуру, состояние флеш-памяти</td></tr>
+            <tr><td class="mono">hAP ax lite</td><td>новый · Ситилинк</td><td>4 970 ₽</td><td>та же платформа, что у Перуна — конфиг ляжет без переделок; гарантия</td><td>4 порта вместо 5; Wi-Fi не нужен в этой роли</td></tr>
+            <tr><td class="mono">RB951Ui-2HnD</td><td>новый / б/у · DNS / Авито</td><td>3 999 ₽ / 1 500–2 500 ₽</td><td>дешёвый; Wi-Fi 2,4 ГГц в придачу</td><td>RouterOS 6 (v7 не встанет); порты 100 Мбит/с</td></tr>
+            <tr><td class="mono">hEX lite RB750r2</td><td>б/у · Авито</td><td>1 800–2 000 ₽</td><td>дёшево, рабочий</td><td>100 Мбит/с; RouterOS 6</td></tr>
+          </table>
+          <div class="warnbox warn-gold">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#e0b84a" stroke-width="2"/><path d="M12 7 v5 l4 3" fill="none" stroke="#e0b84a" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><b>Что смотреть при покупке б/у:</b> блок питания в комплекте; сброс до заводских; продавец показывает версию RouterOS (/system print) и активные линки портов. «Еле дышащий» с чистыми логами переживёт «свежий» с ошибками записи во флеш-памяти.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </article>
+</main>
+
+<footer class="footer reveal">
+  Пантеон домашней лаборатории · Святовит — отложенная роль, не купленное железо · конфиг и план — на Рода (<code>rod.html</code>).
+</footer>
+
+<script>
+  document.body.classList.add('js');
+
+  // мягкое выплывание блоков при прокрутке
+  const io = ('IntersectionObserver' in window)
+    ? new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+        }
+      }, {threshold: .12})
+    : null;
+  document.querySelectorAll('.reveal').forEach(el => {
+    if (io) io.observe(el); else el.classList.add('seen');
+  });
+
+  // проверка духа: тела пока нет — ответ честный
+  const btn = document.getElementById('check');
+  const box = document.getElementById('verdict');
+  const msg = document.getElementById('verdict-text');
+
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    box.className = 'verdict';
+    msg.textContent = 'Вопросим Святовита…';
+    box.style.display = 'flex';
+    const original = btn.innerHTML;
+    btn.textContent = 'Читаю скрижаль…';
+    let state = 'err', text = 'Святовит молчит: тела ещё нет. Роль записана на скрижали Рода — заговорена, но не воплощена. Закупка — по знаку: первая авария на Перуна.';
+    setTimeout(() => {
+      box.className = 'verdict ' + state;
+      msg.textContent = text;
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }, 400);
+  });
+</script>
+</body>
+</html>

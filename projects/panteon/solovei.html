@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Соловей-разбойник — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.status{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.9rem;margin:8px 0 0;min-height:1.2em;color:var(--muted)}
+.status-ok{color:var(--ok)}
+.status-bad{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{transition:opacity .5s ease,transform .5s ease}
+.js .fade{opacity:0;transform:translateY(14px)}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="spirits.html">Духи</a> &rarr; <span>Соловей-разбойник</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Соловей-разбойник на дубе свистит на всю округу">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="268" cy="66" r="1.4" fill="#3a3a5c"/>
+          <circle cx="52" cy="316" r="1.4" fill="#3a3a5c"/><circle cx="256" cy="300" r="1.4" fill="#3a3a5c"/>
+          <circle cx="22" cy="178" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+          <!-- дуб -->
+          <path d="M-6 330 q70 -8 150 -6 q80 2 156 -10" fill="none" stroke="#2a2436" stroke-width="7" stroke-linecap="round"/>
+          <path d="M52 328 q6 -40 -8 -74 q14 30 16 60" fill="#221f30" stroke="#2a2436" stroke-width="2"/>
+          <path d="M30 250 q30 -18 66 -10" fill="none" stroke="#2a2436" stroke-width="4" stroke-linecap="round"/>
+          <!-- птица -->
+          <g>
+            <ellipse cx="112" cy="216" rx="30" ry="20" fill="#2e2233" stroke="#d4a73c" stroke-width="1.6"/>
+            <circle cx="138" cy="200" r="12" fill="#2e2233" stroke="#d4a73c" stroke-width="1.6"/>
+            <circle cx="141" cy="197" r="1.8" fill="#f0d080"/>
+            <path d="M148 198 l14 4 -12 4 z" fill="#d4a73c" stroke="#d4a73c" stroke-width="1"/>
+            <path d="M149 204 l13 6 -14 2 z" fill="#2e2233" stroke="#d4a73c" stroke-width="1"/>
+            <path d="M84 224 q-26 6 -38 26 q22 2 40 -10" fill="#2e2233" stroke="#d4a73c" stroke-width="1.4"/>
+            <path d="M100 236 q-4 12 4 20 M118 234 q0 12 8 18" stroke="#d4a73c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M128 190 q-2 -8 4 -12 M134 194 q4 -6 10 -6" stroke="#d4a73c" stroke-width="1.2" fill="none"/>
+          </g>
+          <!-- свист: дуги расходятся -->
+          <g stroke="#d4a73c" fill="none" stroke-linecap="round">
+            <path d="M170 196 q10 -12 8 -26" stroke-width="1.6" opacity=".9"/>
+            <path d="M186 200 q16 -20 12 -44" stroke-width="1.4" opacity=".65"/>
+            <path d="M204 206 q22 -30 14 -64" stroke-width="1.2" opacity=".45"/>
+            <path d="M222 214 q28 -40 16 -84" stroke-width="1" opacity=".3"/>
+            <path d="M172 210 q10 10 10 24" stroke-width="1.4" opacity=".6"/>
+            <path d="M190 214 q16 18 14 40" stroke-width="1.2" opacity=".4"/>
+            <path d="M208 220 q20 28 14 58" stroke-width="1" opacity=".25"/>
+          </g>
+          <!-- приёмники: конверт и колокольчик в волне -->
+          <g>
+            <rect x="244" y="120" width="34" height="24" rx="3" fill="#1c2333" stroke="#d4a73c" stroke-width="1.4"/>
+            <path d="M244 122 l17 12 17 -12" fill="none" stroke="#d4a73c" stroke-width="1.4"/>
+            <path d="M242 190 q-6 -14 0 -24 M250 188 q-4 -10 0 -18" fill="none" stroke="#7ea8c9" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M246 176 q6 -2 8 4 l-2 8 q-8 2 -8 -4 z" fill="#7ea8c9" stroke="#7ea8c9" stroke-width="1"/>
+          </g>
+        </svg>
+        <figcaption>Свист heard за версту — и до края сети. <b>Соловей-разбойник</b> — свисток пантеона.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M12 4v10M12 4l-4 4M12 4l4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke-linecap="round"/></svg>
+            <span><span class="what">Свист</span> — <span class="why">принимает крики от Ока: правило сработало — свист прозвучал</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Два горла</span> — <span class="why">почта и Telegram: один крик — много ушей</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/><path d="M9 3l-2 4M15 3l2 4" stroke-linecap="round"/></svg>
+            <span><span class="what">Сбор</span> — <span class="why">крики одной беды ложатся в одну весточку, а не сыплются горохом</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 8-2 8h16s-2-1-2-8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            <span><span class="what">Тишина</span> — <span class="why">silence: на время работ свист глушится, а не дребезжит зря</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Соловей-разбойник</h1>
+      <p class="subline">Свист на всю округу &middot; <b>Alertmanager</b> &middot; <b>почта + Telegram</b> &middot; порт <b>9093</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">В сказке свист Соловья валит путников с коней — и свисток лаборатории делает ровно то же: останавливает всё, что делает человек. В лаборатории — <b>Alertmanager</b>: слушатель криков, что собирает сигналы от Ока и доносит их до человеческих ушей.</p>
+
+      <p class="lead">Настроен он на Око: как только правило Аргуса загорается, Prometheus шлёт крик в Соловья. Тот не пересказывает всё подряд: собирает крики одной беды в одну весточку (<code>group_by</code>), молчит о том, о чём уже свистел (<code>repeat_interval</code>), и умеет затихать — <code>silence</code> на время работ.</p>
+
+      <p class="lead">У Соловья два горла: почта — для спокойных криков, Telegram — для горячих. Так и разбойник: свистит не всем одинаково — путников валит, а своих приучает.</p>
+
+      <p class="turn">…и крик летит к людям</p>
+
+      <p class="lead">В пантеоне Соловей — дух при Оке: без него Аргус видит всё, но молчит. Тело — Alertmanager: порт <code>9093</code>, язык свистка — <code>alertmanager.yml</code>. Healthcheck: <code>/-/healthy</code>.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://alertmanager.home" target="_blank" rel="noopener">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-solovei">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="solovei-note">Кнопка дёргает <code>http://alertmanager.home/-/healthy</code> — если дверь названа иначе, свисток не ответит.</p>
+      <div class="status" id="solovei-health"></div>
+
+      <section class="panel fade">
+        <h2>Путь крика</h2>
+        <p class="ph">Как беда с поля боя доходит до уха человека.</p>
+        <div class="flow">
+          <div class="fnode"><b>Аргус</b><span>правило загорается в Prometheus</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Соловей</b><span>сбор, тишина, повтор</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Почта</b><span>спокойные крики</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Telegram</b><span>горячие крики</span></div>
+        </div>
+        <div class="frule">правило крика: видит — <b>Аргус</b>, свистит — <b>Соловей</b>, слышат — <b>люди</b></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Свисток alertmanager.yml</h2>
+        <p class="ph">Набросок вёрстки свистка: маршрут по умолчанию — почта, горячий класс — Telegram. Сверьте со своим конфигом.</p>
+        <code class="blk">route:
+    group_by: [alertname, instance]
+    receiver: mail
+    routes:
+      - match:
+          severity: critical
+        receiver: telegram
+
+receivers:
+    - name: mail
+      email_configs:
+          - to: &lt;почта&gt;
+    - name: telegram
+      telegram_configs:
+          - bot_token: &lt;из секрета&gt;
+            chat_id: &lt;канал&gt;</code>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Токен Telegram — не в Git.</b> Свиток с токеном не должен лежать в репозитории: секрет живёт в отдельном файле с правами 600 или в переменной окружения, а в Git — только шаблон.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>
+          <span><b>repeat_interval — против пустого звона.</b> Без повтора тишины Соловей свистит одну и ту же беду каждые минуты — и крик перестают слушать. Разумный первый шаг: час повторов, потом по вкусу.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 3v18M5 8l7-5 7 5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16" r="3"/></svg>
+          <span><b>Тишина на время работ.</b> Прежде чем трогать Вышень — поставьте silence в UI: иначе каждый ремонт прозвучит как беда, а беда утонет в звоне ремонта.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M9 12l2 2 4-5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/></svg>
+          <span><b>Проверка — свистком руками.</b> Крик можно послать вручную через <code>POST /api/v2/alerts</code>: одна проверка цепочки «Аргус &rarr; Соловей &rarr; уши» стоит минуты, а неукрученный свисток стоит целой беды.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От первого свиста — к дозорной службе с разбором кто кричит и кому.</p>
+        <div class="phases p4">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Соловей слушает Око на 9093: крики собираются в весточки и летят в почту и Telegram. Цепь собрана — свисток отвечает.</p></div>
+          <div class="phase"><h4>Фаза 2</h4><p>Маршруты по тяжести: обычные крики — в почту, <code>severity: critical</code> — в Telegram. Жар-птица получает свой отдельный свист.</p></div>
+          <div class="phase"><h4>Фаза 3</h4><p>Ингибиторы: пока кричит большой грех — маленькие стихают. Один свист о хосте глушит десяток криков о его службах.</p></div>
+          <div class="phase"><h4>Фаза 4 &middot; итог</h4><p>Дежурства по времени: ночью — только критикал, днём — всё. Свист становится службой, а не погремушкой.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Соловья</h2>
+        <p class="ph">Каждый пункт — один взмах крыла. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="solovei-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="solovei-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">Соловей слушает :9093<span class="s">ss -tlnp | grep 9093 — слушатель на месте</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">curl /-/healthy отвечает OK<span class="s">свисток жив</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">curl /-/ready отвечает OK<span class="s">не только жив — готов свистеть</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Аргус знает адрес Соловья<span class="s">alerting → alertmanager в prometheus.yml указан</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Крик вручную доходит до UI<span class="s">POST /api/v2/alerts — алерт виден в UI</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Письмо приходит на почту<span class="s">спокойный крик слышен</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Сообщение приходит в Telegram<span class="s">горячий крик слышен</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Крики одной беды идут одной весточкой<span class="s">group_by работает — горох не сыплется</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Silence глушит свист на срок работ<span class="s">затихание проверено руками</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Токен Telegram не лежит в Git<span class="s">секрет — в файле 600 или env</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Соловей не судит и не хранит — он свистит. Око видит — <span class="fm">prometheus.home</span>, свисток несёт — <span class="fm">alertmanager.home</span>. Когда Жар-птица получит свой класс, у горячего горла появится отдельная весточка.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; свисток пантеона &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  // В кадре пантеона полоса уже нарисована поверх — свою прячем
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "spirits.html";
+  });
+
+  var ALERT_URL = "http://alertmanager.home/-/healthy";
+  var note = document.getElementById("solovei-note");
+  var btn = document.getElementById("check-solovei");
+  var st = document.getElementById("solovei-health");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      st.className = r.ok ? "status status-ok" : "status status-bad";
+      st.textContent = r.ok ? "дух на посту: alertmanager.home отвечает " + r.status
+        : "дух встревожен: alertmanager.home ответил " + r.status;
+      return r.ok
+        ? "Соловей на посту: alertmanager.home отвечает " + r.status + " — свист готов"
+        : "Соловей встревожен: alertmanager.home ответил " + r.status + " — свисток есть, но горло сипит";
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        st.className = "status status-ok";
+        st.textContent = "дух на посту: alertmanager.home отвечает (ответ непрозрачен, но жив)";
+        return "Соловей на посту: alertmanager.home отвечает — свист готов";
+      }).catch(function(){
+        clearTimeout(t2);
+        st.className = "status status-bad";
+        st.textContent = "дух молчит: alertmanager.home не отвечает";
+        return "Соловей молчит: alertmanager.home не отвечает — Око видит, но уши глухи";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "Слушаю тишину: опрашиваю alertmanager.home…";
+    st.textContent = "стучусь к двери…";
+    st.className = "status";
+    fetchStatus(ALERT_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("solovei-checklist");
+  var count = document.getElementById("solovei-count");
+  var KEY = "solovei-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; }
+  }
+  function migrate(v){
+    if (Array.isArray(v)) {
+      var o = {};
+      v.forEach(function(id){ o[id] = true; });
+      return o;
+    }
+    return v || {};
+  }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

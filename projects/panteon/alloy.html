@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гамаюн — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.status{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.9rem;margin:8px 0 0;min-height:1.2em;color:var(--muted)}
+.status-ok{color:var(--ok)}
+.status-bad{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="spirits.html">Духи</a> &rarr; <span>Гамаюн</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Вещая птица со свитком пайплайна">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="38" cy="50" r="1.4" fill="#3a3a5c"/><circle cx="264" cy="76" r="1.4" fill="#3a3a5c"/>
+          <circle cx="54" cy="318" r="1.4" fill="#3a3a5c"/><circle cx="250" cy="302" r="1.4" fill="#3a3a5c"/>
+          <circle cx="20" cy="182" r="1.2" fill="#2c2c48"/><circle cx="284" cy="212" r="1.2" fill="#2c2c48"/>
+          <!-- ветвь -->
+          <path d="M28 74 q60 -12 120 -2 q70 10 124 -6" fill="none" stroke="#242438" stroke-width="5" stroke-linecap="round"/>
+          <!-- птица -->
+          <g stroke="#c76ba0" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M148 96 c-8 -2 -14 -8 -16 -16 M148 100 c-9 0 -16 -4 -20 -11 M148 104 c-8 2 -15 0 -20 -6"/>
+            <ellipse cx="156" cy="102" rx="26" ry="19"/>
+            <circle cx="184" cy="80" r="11"/>
+            <path d="M194 78 l14 5 -14 5 z" fill="#d4a73c" stroke="#d4a73c" stroke-width="1.5"/>
+          </g>
+          <circle cx="186" cy="77" r="2.2" fill="#f0d080"/>
+          <path d="M132 104 c14 -12 32 -14 44 -6 -6 14 -24 18 -38 13 -4 -2 -7 -4 -6 -7z" stroke="#f0d080" stroke-width="1.6" fill="#2e2233"/>
+          <!-- свиток в лапах -->
+          <g>
+            <rect x="126" y="126" width="64" height="120" rx="5" fill="#1c2333" stroke="#c76ba0" stroke-width="1.5"/>
+            <rect x="134" y="120" width="10" height="10" rx="4" fill="#4c5a7a"/><rect x="172" y="120" width="10" height="10" rx="4" fill="#4c5a7a"/>
+            <g font-family="PT Mono,Consolas,monospace" font-size="9">
+              <text x="134" y="150" fill="#3fbf6f">journal</text>
+              <text x="134" y="168" fill="#8a94a8">relabel</text>
+              <text x="134" y="186" fill="#8a94a8">  {job="system"}</text>
+              <text x="134" y="210" fill="#e67e22">write</text>
+              <text x="134" y="228" fill="#8a94a8">  127.0.0.1:3100</text>
+            </g>
+          </g>
+          <!-- лапы к свитку -->
+          <path d="M146 120 l6 8 M164 120 l-2 8" stroke="#c76ba0" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Сказ услышан — и понесён. <b>Гамаюн</b> — глашатай хроники лаборатории.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="15" cy="8" r="2"/><path d="M13.5 9.5 8 15l-3 3M8 15l-1 5M9 16l1 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 10C9.5 9.5 7 7 6 3.5c3 .5 5.5 2 7 5M14 9c2-2 5-2.5 8-2-1.5 2.5-4 4-7 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Глашатай</span> — <span class="why">сбор сказов (логов) в пайплайн: слушает журнал, несёт в хронику</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M4 12h13M4 6h16M4 18h9" stroke-linecap="round"/><circle cx="20" cy="12" r="1.6"/></svg>
+            <span><span class="what">Пайплайн</span> — <span class="why">source &rarr; relabel &rarr; write: граф виден в Alloy UI</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M2.5 12h19M12 3.5c3 2.5 3 14.5 0 17M12 3.5c-3 2.5-3 14.5 0 17" /></svg>
+            <span><span class="what">Дверь</span> — <span class="why"><code style="color:var(--gold2)">alloy.home</code> через Макошь — одна дверь наружу</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M12 3c2 3 5 4.5 5 9a5 5 0 0 1-10 0c0-2.5 1.5-4 3-5.5C11 8 12 9 12 10.5c1-2 .5-4.5 0-7.5z" stroke-linejoin="round"/><path d="M9 19h6" stroke-linecap="round"/></svg>
+            <span><span class="what">Тень</span> — <span class="why">слушатель 127.0.0.1:12345 — локальный UI, не дверь наружу</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Гамаюн</h1>
+      <p class="subline">Глашатай сказов &middot; <b>Alloy</b> &middot; <b>логи</b> &middot; порт <b>12345</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">Гамаюн — вещая птица, что садится на ветвь и приносит вести. В лаборатории — Grafana Alloy: глашатай, который слушает сказы систем и носит их в хронику Локи. Не судит и не хранит — только несёт.</p>
+
+      <p class="lead">Его пайплайн виден в графе UI: <code>loki.source.journal</code> читает хвост системного журнала monitor, <code>loki.relabel</code> ставит метки — кто говорит и откуда, — а <code>loki.write</code> несёт сказы в Локи на <code>127.0.0.1:3100</code>. Три звена, цепь собрана.</p>
+
+      <p class="lead">Слушает Гамаюн тишину: <code>127.0.0.1:12345</code>. К его UI напрямую никто не проберётся — снаружи лишь дверь Макоши, <code>alloy.home</code>.</p>
+
+      <p class="turn">…и сказ летит в хронику</p>
+
+      <p class="lead">В пантеоне лаборатории Гамаюн — глашатай: без него хроника молчит, у Локи не будет ни одной строки. Тело — Alloy: порт <code>12345</code>, язык свитка — <code>config.alloy</code>. Healthcheck: <code>http://alloy.home</code>.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://alloy.home" target="_blank" rel="noopener">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-gamayun">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="gamayun-note">Кнопка дёргает <code>http://alloy.home</code> — пока глашатай не поднят, скажет честно.</p>
+      <div class="status" id="gamayun-health"></div>
+
+      <section class="panel fade">
+        <h2>Путь сказа</h2>
+        <p class="ph">Как ведро логов попадает в хронику — от журнала до зеркала.</p>
+        <div class="flow">
+          <div class="fnode"><b>Журнал</b><span>journald на monitor пишет всё</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Гамаюн</b><span>source, метки, write</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Локи</b><span>хранит сказы на 3100</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Сурья</b><span>показывает в Explore</span></div>
+        </div>
+        <div class="frule">правило сказа: пишет журнал, носит — <b>Гамаюн</b>, хранит — <b>Локи</b>, показывает — <b>Сурья</b></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Дверь через Макошь</h2>
+        <p class="ph">Блок в <code>/etc/nginx/sites-enabled/infra-edge</code>: UI Alloy живёт на websocket'ах, потому заголовки Upgrade и Connection обязательны — без них граф пайплайна не обновляется.</p>
+        <code class="blk">server {
+    listen 80;
+    server_name alloy.home;
+    location / {
+        proxy_pass http://alloy_local;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}</code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Свиток config.alloy</h2>
+        <p class="ph">Текущий пайплайн — тот, что виден в графе UI.</p>
+        <code class="blk">loki.source.journal "system" {
+    max_age   = "12h"
+    labels    = { job = "system" }
+}
+
+loki.relabel "journal" {
+    forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+    endpoint { url = "http://127.0.0.1:3100/loki/api/v1/push" }
+}</code>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>UI без замка.</b> Интерфейс Alloy не спрашивает пароля: кто дотянулся до двери, тот видит конфиг и компоненты. Потому слушатель на 127.0.0.1, а снаружи — только дверь Макоши.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M4 14h10l-2-4H6l-2 4zM14 10h6M16 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18c1.5-1.2 3-1.2 4.5 0" stroke-linecap="round"/></svg>
+          <span><b>WebSocket живёт через прокси.</b> Если граф в UI перестанет обновляться — первой проверкой будут заголовки Upgrade и Connection в блоке alloy.home.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M12 3v18M5 8l7-5 7 5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="16" r="3"/></svg>
+          <span><b>Проверка конфига перед пуском.</b> <code>alloy fmt</code> и <code>alloy validate</code> ловят опечатки в компонентах до того, как глашатай замолчит.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>
+          <span><b>max_age и часы.</b> Числобог важен: если часы на monitor уйдут, Локи отшатнёт сказы с неверными метками времени — в хронике появятся провалы.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От сказов одного узла — к полной хронике пантеона.</p>
+        <div class="phases p4">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>journald &rarr; relabel &rarr; loki.write: системный журнал одного узла летит в хронику. Граф в UI показывает три звена, цепь собрана.</p></div>
+          <div class="phase"><h4>Фаза 2</h4><p>Глашатаи со всех узлов: Alloy на других ВМ и машинах шлют syslog или push прямо на loki.home — один склад, много голосов.</p></div>
+          <div class="phase"><h4>Фаза 3</h4><p>Сказы контейнеров: loki.source.docker для служб в Docker — сказы каждой услуги со своей меткой.</p></div>
+          <div class="phase"><h4>Фаза 4 &middot; итог</h4><p>Полная хроника пантеона: все боги говорят через глашатаев, Сурья читает хронику, проверка духа в пантеоне зеленеет по-настоящему.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Гамаюна</h2>
+        <p class="ph">Каждый пункт — одна страница хроники. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="gamayun-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="gamayun-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">Alloy слушает 127.0.0.1:12345<span class="s">ss -tlnp | grep 12345 — слушатель на месте</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">В upstream'е nginx исправлено двоеточие<span class="s">server 127.0.0.1:12345; — с пробелом</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">nginx -t отвечает syntax is ok<span class="s">свиток Макоши читается без запинки</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Блок alloy.home содержит Upgrade и Connection<span class="s">websocket-прядь на месте</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">nginx -t и systemctl reload nginx<span class="s">полотно перечитано без разрыва соединений</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">curl http://alloy.home возвращает HTML с &lt;title&gt;Grafana Alloy&lt;/title&gt;<span class="s">нить до мотка 12345 прядётся</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Браузер открывает UI по http:// с явной схемой<span class="s">дверь работает</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Граф пайплайна в UI отрисован<span class="s">source &rarr; relabel &rarr; write</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">В Сурье запрос {job="system"} возвращает живые сказы<span class="s">хроника говорит голосом Гамаюна</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Карточка Гамаюна в духах проверяет http://alloy.home<span class="s">строка зеленеет</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Гамаюн не хранит и не судит — он носит. Склад сказов — <span class="fm">loki.home</span>, зеркало — <span class="fm">grafana.home</span>. Когда сказы пойдут со всех узлов, здесь появится вторая дверь: syslog-приёмник на 54526/udp.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; глашатай хроники &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // В кадре пантеона полоса уже нарисована поверх — свою прячем
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "spirits.html";
+  });
+
+  var ALLOY_URL = "http://alloy.home";
+  var note = document.getElementById("gamayun-note");
+  var btn = document.getElementById("check-gamayun");
+  var st = document.getElementById("gamayun-health");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      st.className = r.ok ? "status status-ok" : "status status-bad";
+      st.textContent = r.ok ? "дух на посту: alloy.home отвечает " + r.status
+        : "дух встревожен: alloy.home ответил " + r.status;
+      return r.ok
+        ? "Гамаюн на посту: alloy.home отвечает " + r.status + " — сказы летят в хронику"
+        : "Гамаюн встревожен: alloy.home ответил " + r.status + " — дверь есть, но голос охрип";
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        st.className = "status status-ok";
+        st.textContent = "дух на посту: alloy.home отвечает (ответ непрозрачен, но жив)";
+        return "Гамаюн на посту: alloy.home отвечает — сказы летят в хронику";
+      }).catch(function(){
+        clearTimeout(t2);
+        st.className = "status status-bad";
+        st.textContent = "дух молчит: alloy.home не отвечает";
+        return "Гамаюн молчит: alloy.home не отвечает — сказы не идут, хроники нет";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "Слушаю тишину: опрашиваю alloy.home…";
+    st.textContent = "стучусь к двери…";
+    st.className = "status";
+    fetchStatus(ALLOY_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("gamayun-checklist");
+  var count = document.getElementById("gamayun-count");
+  var KEY = "gamayun-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; }
+  }
+  // прежние отметки жили списком id — переносим в новый вид
+  function migrate(v){
+    if (Array.isArray(v)) {
+      var o = {};
+      v.forEach(function(id){ o[id] = true; });
+      return o;
+    }
+    return v || {};
+  }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хорс — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#gate">Врата и стражи</a> &rarr; <span>Хорс</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Солнечное колесо над тремя машинами — свет обновлений">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="38" cy="120" r="1.4" fill="#3a3a5c"/><circle cx="266" cy="96" r="1.4" fill="#3a3a5c"/>
+          <circle cx="52" cy="330" r="1.4" fill="#3a3a5c"/><circle cx="250" cy="316" r="1.4" fill="#3a3a5c"/>
+          <circle cx="24" cy="216" r="1.2" fill="#2c2c48"/><circle cx="280" cy="196" r="1.2" fill="#2c2c48"/>
+          <text x="150" y="18" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">wsus &#183; sync &#183; 8530</text>
+          <g stroke="#d4a73c" stroke-width="2.4" stroke-linecap="round">
+            <path d="M150 26v-8M150 102v8M112 64h-10M188 64h10M122 36l-6-6M178 36l6-6M122 92l-6 6M178 92l6 6"/>
+          </g>
+          <circle cx="150" cy="64" r="24" fill="#2a2410" stroke="#d4a73c" stroke-width="2.5"/>
+          <circle cx="150" cy="64" r="15" fill="none" stroke="#f0d080" stroke-width="1.4"/>
+          <g stroke="#d4a73c" stroke-width="1.4">
+            <path d="M150 49v30M135 64h30M139 53l22 22M161 53l-22 22"/>
+          </g>
+          <g stroke="#d4a73c" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <path d="M150 108q-28 26-52 44M150 108v62M150 108q28 26 52 44"/>
+          </g>
+          <g fill="#f0d080">
+            <circle cx="98" cy="158" r="2.4"/><circle cx="150" cy="176" r="2.4"/><circle cx="202" cy="158" r="2.4"/>
+            <circle cx="92" cy="188" r="2"/><circle cx="208" cy="188" r="2"/>
+          </g>
+          <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+            <rect x="58" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="66" y="252" fill="#8a94a8">paw</text><circle cx="112" cy="249" r="3" fill="#3fbf6f"/>
+            <text x="66" y="266" fill="#3fbf6f">fresh</text>
+            <rect x="117" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="125" y="252" fill="#8a94a8">lab-1</text><circle cx="171" cy="249" r="3" fill="#3fbf6f"/>
+            <text x="125" y="266" fill="#3fbf6f">fresh</text>
+            <rect x="176" y="236" width="66" height="38" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+            <text x="184" y="252" fill="#8a94a8">lab-2</text><circle cx="230" cy="249" r="3" fill="#e67e22"/>
+            <text x="184" y="266" fill="#e67e22">waiting</text>
+            <text x="66" y="300" fill="#8a94a8">rings: test &#8594; lab &#8594; paw</text>
+            <text x="66" y="314" fill="#d4a73c">rings: test &#8594; lab &#8594; paw</text>
+          </g>
+          <path d="M40 344q12 8 24 0M236 344q12 8 24 0" fill="none" stroke="#242438" stroke-width="4" stroke-linecap="round"/>
+          <path d="M40 344q12 8 24 0M236 344q12 8 24 0" fill="none" stroke="#32324c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Свет идёт колесом расписаний — каждый узел пьёт его в свой срок. <b>Хорс</b> — носитель света обновлений.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>
+            <span><span class="what">Свет</span> — <span class="why">WSUS: узлы не ходят в интернет поодиночке, свет приходит одним потоком через 8530/8531</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5" stroke-linecap="round"/></svg>
+            <span><span class="what">Колесо</span> — <span class="why">расписание: sync с Microsoft Update, patch Tuesday, витки одобрений</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="5" r="2.4"/><circle cx="5.5" cy="18" r="2.4"/><circle cx="18.5" cy="18" r="2.4"/><path d="M12 7.4v5M10.4 6.6 7 16M13.6 6.6 17 16" stroke-linecap="round"/></svg>
+            <span><span class="what">Таргеты</span> — <span class="why">группы машин: одобрено — не «сейчас всем», а «этой группе в этот виток»</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M4 5h16v11H4z"/><path d="M4 9h16M8 20h8M12 16v4" stroke-linecap="round"/></svg>
+            <span><span class="what">Отчёт</span> — <span class="why">sync status и patch freshness: кто получил свет, кто ещё в тени</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Хорс</h1>
+      <p class="subline">Небесный конь солнца &middot; <b>WSUS</b> &middot; <b>8530 / 8531</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+      <p class="lead">Хорс — бог солнечного света, небесный конь, что везёт солнце по небу. В лаборатории его свет — обновления. Без него каждая машина светлеет сама, когда захочет: лезет в интернет в свой час, качает патчи поодиночке и ставит их в самый обидный момент. С Хорсом свет один: качается колодцем, одобряется хозяином и раздаётся по колесу расписаний.</p>
+
+      <p class="lead">Тело — ВМ Windows Server на земле Даждьбога, роль — WSUS. Два порта: <code>8530</code> (http) и <code>8531</code> (https). Узлы приходят не сами — их ведёт политика: GPO, а пока домена нет, локальная политика на каждой машине. Отчётность простая и честная: <code>sync status</code> — что принёс свет, <code>patch freshness</code> — кто им напился.</p>
+
+      <p class="turn">…и свет раздаётся по расписанию</p>
+
+      <p class="lead">В пантеоне Хорс стоит в «Вратах и стражах» — не как стена, а как источник: свет не барьер, а служба, без которой узлы остаются в темноте уязвимостей. Тело Хорса ещё не воплощено: ВМ Windows Server предстоит родиться на земле Даждьбога, и место в реестре земли уже зарезервировано. Страница создана раньше тела — чтобы при рождении всё легло по свету, а не по памяти.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://hors.home:8530/">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-hors">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="hors-note">Кнопка дёргает <code>http://hors.home:8530/</code> — пока Хорс не поднят, скажет честно.</p>
+
+      <section class="panel fade">
+        <h2>Путь света</h2>
+        <p class="ph">Свет не берётся изнутри сети — его приносят из большой сети, дают выпить хозяину и раздают узлам.</p>
+        <div class="flow">
+          <div class="fnode"><b>Microsoft Update</b><span>источник света в большой сети</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Хорс</b><span>качает свет, хранит витки одобрений</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Узлы</b><span>PAW и ВМ лабы берут свет по политике</span></div>
+        </div>
+        <div class="frule">правило света: качает — <b>Хорс</b>, одобряет — <b>хозяин</b>, берут — <b>узлы</b> по колесу расписаний</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что светит и кому</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Кому</th><th>Что светит</th><th>Как приходит</th></tr></thead>
+          <tbody>
+            <tr><td>PAW (консоль стражи)</td><td>security-кумулятивы, .NET, браузер</td><td>локальная политика, группа <code>paw</code></td></tr>
+            <tr><td>Windows ВМ лабы</td><td>кумулятивы, определения</td><td>локальная политика, группа <code>lab</code></td></tr>
+            <tr><td>Тестовая ВМ</td><td>первый виток любого одобрения</td><td>группа <code>test</code> — кольца света</td></tr>
+            <tr><td>Хорс сам</td><td>синхронизация с Microsoft Update</td><td>по расписанию — ядро света</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык света: конфиги и команды</h2>
+        <p class="ph">Минимум, который открывает роль: роль WSUS на сервере, политика на узле, одобрение по группам.</p>
+
+        <div class="lbl">Ставим роль WSUS</div>
+        <code class="blk"><span class="cm"># на Windows Server — роль и консоль одним ходом</span>
+Install-WindowsFeature -Name UpdateServices -IncludeManagementTools</code>
+
+        <div class="lbl">Политика узла (пока без домена — локально)</div>
+        <code class="blk"><span class="cm"># ведём машину к Хорсу: куда смотреть за светом</span>
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v WUServer /t REG_SZ /d http://hors.home:8530
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v WUStatusServer /t REG_SZ /d http://hors.home:8530
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v UseWUServer /t REG_DWORD /d 1</code>
+
+        <div class="lbl">Одобрение по группам (PowerShell)</div>
+        <code class="blk"><span class="cm"># виток одобрений: сначала тестовой группе, потом лабе</span>
+$wsus = Get-WsusServer
+Get-WsusUpdate -Approval Unapproved | Where-Object { $_.Classification -eq "Security" } |
+  Approve-WsusUpdate -Action Install -TargetGroupName "test"</code>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5" stroke-linecap="round"/></svg>
+          <span><b>Свет не должен слепить.</b> Одобрять всё сразу и всем — путь к витку, который ломает разом. Кольца света: test &rarr; lab &rarr; paw: тестовая ВМ принимает удар первой, хозяин смотрит отчёты — и только потом свет идёт дальше.</span></div>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Хорс не бэкап и не стена.</b> WSUS — про доставку света, не про спасение: одобренный патч откатывать нечем. Перед большим витком — снапшот на Даждьбоге, после — строка в хронику Локи. Стена остаётся за Перуном.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">Свет появляется после земли: сначала слот в реестре, потом тело, потом колесо расписаний.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас</h4><p>Тела нет: ВМ Windows Server ещё не создана. Место зарезервировано в реестре земли Даждьбога — страница живёт, тело подождёт.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; свет задышит</h4><p>WSUS установлен, синхронизация с Microsoft Update по расписанию, локальные политики ведут PAW и тестовую ВМ, отчёты по свежести патчей читаются в консоли.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; свет как код</h4><p>Список одобрений — PowerShell-скриптом на Рода; sync status светится у Аргуса (Windows exporter на ВМ); рядом приживётся KSC — вторая рука света для антивируса.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Хорса</h2>
+        <p class="ph">Каждый пункт — один луч света. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="hors-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="hors-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">ВМ Windows Server создана на Даждьбоге<span class="s">тело Хорса родилось</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Роль WSUS установлена, консоль открывается<span class="s">колодец света выкопан</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Синхронизация с Microsoft Update прошла первый виток<span class="s">свет принесли</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Таргет-группы заведены: test, lab, paw<span class="s">колесо расписаний размечено</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Политика на PAW ведёт к Хорсу (WUServer: 8530)<span class="s">консоль стражи смотрит на свой свет</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Первое одобрение прошло кольцами: test &rarr; lab<span class="s">свет не слепит</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Отчёт по свежести патчей читается в консоли<span class="s">видно, кто ещё в тени</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Windows exporter на ВМ — sync видит Аргус<span class="s">Хорс под взглядом ока</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Скрипт одобрений лежит на Рода<span class="s">виток воспроизводится, а не «по памяти»</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Перед большим витком — снапшот и строка в хронику Локи<span class="s">откат возможен всегда</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Рубеж держит Перун, свет обновлений несёт Хорс.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; обновления &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var HORS_URL = "http://hors.home:8530/";
+  var note = document.getElementById("hors-note");
+  var btn = document.getElementById("check-hors");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — Хорс ещё не поднят";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "слушаю свет…";
+    fetchStatus(HORS_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("hors-checklist");
+  var count = document.getElementById("hors-count");
+  var KEY = "hors-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

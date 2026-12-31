@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лада — Хранительница очага · IoT-хаб</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs" aria-label="Навигация">
+  Пантеон
+  <span aria-hidden="true">→</span>
+  Тайны и очаг
+  <span aria-hidden="true">→</span>
+  <b>Лада</b>
+</nav>
+
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Очаг с датчиками дома">
+  <rect width="300" height="360" fill="#101020"/>
+  <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+  <circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+  <circle cx="22" cy="180" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+  <path d="M96 150 h108 l10 24 h-128 z M104 174 v66 h92 v-66" fill="#241d12" stroke="#5a4630" stroke-width="2"/>
+  <path d="M150 232 q-12 -22 2 -40 q-2 16 8 20 q-4 -26 12 -38 q2 20 10 26 q8 -14 18 -10 q-4 18 -10 24 z" fill="#d4622a" opacity="0.95"/>
+  <path d="M150 232 q-7 -14 2 -26 q0 10 6 13 q-3 -18 8 -24 q1 12 6 16 q4 -8 10 -5 q-2 12 -6 16 z" fill="#f0a040"/>
+  <path d="M150 232 q-4 -8 1 -14 q0 6 4 8 q-1 -10 4 -14 q1 7 4 9 q2 -4 5 -2 q-1 7 -4 9 z" fill="#f0d080"/>
+  <g stroke="#4c8ef7" stroke-width="1.4" fill="none">
+    <path d="M96 162 q-30 -14 -42 -40 M204 162 q30 -14 42 -40 M150 150 v-44"/>
+  </g>
+  <g fill="#232338" stroke="#3a4a6a" stroke-width="1.5">
+    <circle cx="52" cy="116" r="16"/>
+    <circle cx="248" cy="116" r="16"/>
+    <circle cx="150" cy="98" r="14"/>
+  </g>
+  <g font-family="PT Mono,Consolas,monospace" font-size="8.5" text-anchor="middle">
+    <text x="52" y="113" fill="#3fbf6f">21.4</text>
+    <text x="52" y="123" fill="#8a94a8">temp</text>
+    <text x="248" y="113" fill="#3fbf6f">closed</text>
+    <text x="248" y="123" fill="#8a94a8">door</text>
+    <text x="150" y="101" fill="#e67e22">wet</text>
+  </g>
+  <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+    <text x="150" y="258" text-anchor="middle" fill="#d4a73c">lamp: on · last seen 2 min</text>
+    <text x="150" y="274" text-anchor="middle" fill="#8a94a8">healthcheck: last seen, relay state</text>
+  </g>
+  <text x="150" y="340" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">очаг слышит дом и держит руку на огне</text>
+</svg>
+        <figcaption>Дом, который слушает свои стены, начинается с очага. <b>Лада</b> — хранительница: датчики шепчут, она решает и двигает реле.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3></h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M3 11l9-8 9 8h-2v9H5v-9z M10 20v-6h4v6</svg><span><span class="what">Очаг</span> &mdash; <span class="why">центр: все датчики и реле дома сходятся к одному очагу</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M9 3h6v4H9z M9 8h6v4H9z M9 13h6v8H9z M4 21h16</svg><span><span class="what">Утварь ESP32</span> &mdash; <span class="why">тело: маленький чип, большой голос — веб-морда на 80</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.2 2.2 M16.2 16.2l2.2 2.2 M18.4 5.6l-2.2 2.2 M7.8 16.2l-2.2 2.2</svg><span><span class="what">Свечи</span> &mdash; <span class="why">датчики: температура, дверь, вода — глаза дома</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M8 12h8 M12 8v8 M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z</svg><span><span class="what">Рука-реле</span> &mdash; <span class="why">воля: свет, замок и помпа слушают её приказы</span></span></li>
+        </ul>
+        
+      </div>
+    </div>
+
+    <div>
+      <p class="lead">Лада — хранительница очага: домашний бог, что держит лад в доме. В лаборатории её место — IoT-хаб: она слушает датчики, принимает решения и двигает реле. Дом, который слушает свои стены, начинается с неё.</p>
+
+<p class="lead">Тело очага — ESP32: маленький чип с большим голосом. Веб-морда на порту <code>80</code>, голос — MQTT на <code>1883</code> вестнику Гермесу. Healthcheck: <code>last seen, relay state</code>.</p>
+
+<p class="turn">…и дом начинает слышать себя</p>
+
+<p class="lead">Правило очага простое: датчики говорят только Гермесу, Лада слушает и решает. Ни один датчик не ходит в интернет сам — голос дома один, и это голос Лады.</p>
+      <div class="btns">
+        <a class="btn btn-blue" href="http://lada.home:80/">&rarr; Перейти к очагу</a>
+        <button class="btn btn-ghost" id="check-lada">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="lada-note">Кнопка дёргает <code>http://lada.home:80/</code> — пока очаг не собран, скажет честно. Проверка last seen и relay state живёт на самой плате.</p>
+
+      <section class="panel fade">
+        <h2>Путь очага</h2>
+        <p class="ph">Лада не ходит к датчикам — она слушает перекрёсток и отвечает приказом.</p>
+        <div class="flow">
+          <div class="fnode"><b>Датчики</b><span>температура, дверь, вода</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Гермес</b><span>раздаёт по темам</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Лада</b><span>слушает, решает, двигает реле</span></div>
+        </div>
+        <div class="frule">правило очага: датчики говорят только Гермесу; решает — <b>Лада</b></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что слушает очаг</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Датчик</th><th>Тема</th><th>Решение Лады</th></tr></thead>
+          <tbody>
+            <tr><td>температура</td><td><code>lab/+/temp</code></td><td>ниже 15 — сигнал тревоги Гамаюну</td></tr>
+            <tr><td>дверь</td><td><code>lab/door</code></td><td>открыта без хозяина — тревога</td></tr>
+            <tr><td>вода на полу</td><td><code>lab/flood</code></td><td>влажно — помпа и звонок</td></tr>
+            <tr><td>реле света</td><td><code>lab/+/relay</code></td><td>приказ хозяина, свет по расписанию</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык очага: свитки</h2>
+        <p class="ph">Минимум, который открывает роль: голос в шину, ухо на приказ, морда на плате.</p>
+
+        <div class="lbl">Прошивка: голос датчика</div>
+        <code class="blk"><span class="cm">// esp32: датчик температуры в шину Гермеса</span>
+mqtt_client.publish("lab/1/temp", String(t).c_str());
+<span class="cm">// каждые 60 секунд: дом говорит сам</span>
+<span class="cm">// broker: hermes.home:1883, user: lada, pass: из секретов</span></code>
+
+        <div class="lbl">Ухо на приказ</div>
+        <code class="blk">mqtt_client.subscribe("lab/1/relay");
+<span class="cm">// в колбэке: on/off двигает GPIO реле</span>
+digitalWrite(RELAY_PIN, msg == "on" ? HIGH : LOW);</code>
+
+        <div class="lbl">Веб-морда на плате</div>
+        <code class="blk"><span class="cm">// ESP32 отдаёт страничку состояния: last seen, relay state</span>
+server.on("/", HTTP_GET, []() {
+  server.send(200, "text/html", statePage(lastSeen, relayState));
+});</code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Границы роли</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Лада — не страж.</b> Датчик двери не заменяет охранный шлейф и не держит ключи от дома: очаг подсказывает, но не отвечает за безопасность.</div></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Лада не оракул.</b> Она знает настоящее, а не будущее: «влажно сейчас», а не «потоп будет». Предсказания — дело Аргуса и его алертов, не очага.</div></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Фазы очага</h2>
+        <div class="phases">
+          <div class="phase"><h4>Фаза I · Очаг говорит</h4><p>ESP32 шлёт температуру в Гермеса, Аргус собирает числа, Локи слушает поток тем.</p></div>
+          <div class="phase"><h4>Фаза II · Очаг слушает</h4><p>Реле света и помпа подчиняются приказам через MQTT, веб-морда показывает last seen и relay state.</p></div>
+          <div class="phase"><h4>Фаза III · Дом снаружи</h4><p>TLS до вестника, пароль на морду, уведомления Гамаюна о тревогах — дом присматривает за собой.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Лады</h2>
+        <p class="ph">Каждый пункт — свеча в очаге. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="lada-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="lada-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">ESP32 жив, веб-морда на 80 отвечает<span class="s">очаг существует</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Датчик температуры шлёт в lab/+/temp<span class="s">первая свеча горит</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Лада слушает темы Гермеса<span class="s">очаг слышит дом</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Реле отвечает на приказ on/off<span class="s">рука послушна</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Healthcheck last seen видно на морде<span class="s">очаг не молчит</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Датчик двери не ходит в интернет сам<span class="s">голос дома один</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Пароль в MQTT, не в прошивке открытым текстом<span class="s">секреты в секретах</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Тревога доходит до Гамаюна<span class="s">глашатай услышал очаг</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Числа датчиков видит Аргус<span class="s">ока открыты на дом</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Прошивка и конфиги на Рода<span class="s">очаг воспроизводится, а не «по памяти»</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer><p>Голоса приносит Гермес, очаг держит Лада, охраняет — Цербер.</p><p><span class="fm">PANTHEON.md</span> &middot; IoT-хаб &middot; 30.12.2026</p></footer>
+</div>
+
+<script>
+(function(){
+  /* единственная кнопка возврата — ссылка в шапке; здесь только логика проверки и чек-листа */
+
+  var LADA_URL = "http://lada.home:80/";
+  var note = document.getElementById("lada-note");
+  var btn = document.getElementById("check-lada");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — Локи ещё не поднят";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "слушаю хронику…";
+    fetchStatus("http://lada.home:80/").then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("lada-checklist");
+  var count = document.getElementById("lada-count");
+  var KEY = "lada-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

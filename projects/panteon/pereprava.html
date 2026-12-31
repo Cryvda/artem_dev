@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переправа · Cudy — Пантеон домашней лаборатории</title>
+<style>
+/* ===== Пантеон: волот — общий каркас (шаблон Денницы) ===== */
+:root{
+  --bg:#0d1220; --panel:#141b2e; --panel2:#1a2338; --line:#2a3550;
+  --text:#e8ecf5; --muted:#9aa7c0; --gold:#d9a441; --gold-soft:#f0c979;
+  --green:#7fc98a; --red:#e08a8a; --code:#0a0e18;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 "PT Sans", "Segoe UI", Arial, sans-serif;
+}
+a{color:var(--gold-soft); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.25; margin:0 0 .5em}
+h1{font-size:1.9rem; color:var(--gold-soft)}
+h2{font-size:1.35rem; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:.35em; margin-top:1.6em}
+h3{font-size:1.08rem; color:var(--text)}
+
+/* шапка */
+header.top{
+  position:sticky; top:0; z-index:10;
+  background:rgba(13,18,32,.94); border-bottom:1px solid var(--line);
+  padding:.7em 1.2em;
+}
+header.top .name{font-size:1.15rem; font-weight:bold; color:var(--gold-soft)}
+header.top .crumbs{color:var(--muted); font-size:.85rem; margin-top:.15em}
+
+/* сетка */
+.layout{
+  max-width:1100px; margin:0 auto; padding:1.5em 1.2em 3em;
+  display:grid; grid-template-columns:360px 1fr; gap:2em;
+}
+@media (max-width:860px){ .layout{grid-template-columns:1fr} }
+
+/* левая колонка */
+.ledger{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.1em}
+.ledger h2{margin-top:0; border:none}
+.picture{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:1em; margin-bottom:1.1em}
+.attr{display:flex; gap:.7em; padding:.55em 0; border-top:1px dashed var(--line)}
+.attr:first-of-type{border-top:none}
+.attr .ic{font-size:1.25rem; line-height:1.4}
+.attr b{display:block; color:var(--gold-soft); font-size:.92rem}
+.attr span{color:var(--muted); font-size:.88rem}
+
+/* правая колонка */
+section.panel{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.2em 1.4em; margin-bottom:1.4em}
+p{margin:.6em 0}
+.bridge{color:var(--gold-soft); font-style:italic}
+table.facts{width:100%; border-collapse:collapse; margin:.8em 0; font-size:.95rem}
+table.facts td{border-top:1px solid var(--line); padding:.5em .4em; vertical-align:top}
+table.facts td:first-child{color:var(--muted); width:38%}
+pre,code{font-family:"JetBrains Mono","Consolas",monospace}
+pre{
+  background:var(--code); border:1px solid var(--line); border-radius:8px;
+  padding:1em; overflow-x:auto; font-size:.88rem; line-height:1.55;
+}
+code{background:var(--code); border-radius:4px; padding:.1em .35em; font-size:.9em}
+.warn{background:#241a1a; border-left:4px solid var(--red); border-radius:8px; padding:.8em 1em; margin:.9em 0; font-size:.95rem}
+.rule{background:var(--panel2); border-left:4px solid var(--gold); border-radius:8px; padding:.8em 1em; margin:.9em 0}
+.phases{list-style:none; padding:0; margin:.8em 0}
+.phases li{padding:.55em 0; border-top:1px dashed var(--line); display:flex; gap:.7em}
+.phases li:first-child{border-top:none}
+.badge{font-size:.75rem; padding:.15em .55em; border-radius:99px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; height:fit-content; margin-top:.2em}
+.badge.now{border-color:var(--green); color:var(--green)}
+
+/* чек-лист */
+.checklist{list-style:none; padding:0; margin:.6em 0}
+.checklist li{padding:.45em 0; border-top:1px dashed var(--line)}
+.checklist label{display:flex; gap:.7em; align-items:flex-start; cursor:pointer}
+.checklist input{margin-top:.35em; accent-color:var(--gold)}
+.checklist input:checked + span{color:var(--muted); text-decoration:line-through}
+.counter{margin-top:.8em; font-size:.9rem; color:var(--muted)}
+.counter b{color:var(--gold-soft)}
+
+/* кнопки */
+.actions{display:flex; gap:.8em; flex-wrap:wrap; margin-top:1em}
+button,.btn{
+  background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  border-radius:8px; padding:.6em 1.1em; font:inherit; cursor:pointer;
+}
+button:hover,.btn:hover{border-color:var(--gold)}
+
+/* футер */
+footer{
+  border-top:1px solid var(--line); color:var(--muted);
+  max-width:1100px; margin:0 auto; padding:1.2em; font-size:.88rem;
+}
+footer .creed{color:var(--gold-soft); font-style:italic}
+
+/* диаграммы-образы */
+svg .lbl{fill:var(--text); font:600 12px "PT Sans",sans-serif}
+svg .dim{fill:var(--muted); font:11px "PT Sans",sans-serif}
+svg .gold{fill:var(--gold)}
+svg .ln{stroke:var(--line); stroke-width:1.5}
+svg .grn{stroke:var(--green); stroke-width:2}
+svg .gld{stroke:var(--gold); stroke-width:2}
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="name">Переправа</div>
+  <div class="crumbs"><a href="index.html">Пантеон</a> → <a href="volots.html">Волоты</a> → Переправа</div>
+</header>
+
+<div class="layout">
+  <!-- ===== левая колонка: образ и атрибуты ===== -->
+  <aside class="ledger">
+
+    <div class="picture">
+      <svg viewBox="0 0 320 230" width="100%" role="img" aria-label="Образ Переправы">
+        <!-- граница зоны сверху -->
+        <rect x="110" y="10" width="100" height="30" rx="6" fill="none" stroke="var(--line)"/>
+        <text x="160" y="29" text-anchor="middle" class="lbl">Стрибог · граница</text>
+        <line x1="160" y1="40" x2="160" y2="62" class="ln"/>
+        <!-- сам коммутатор -->
+        <rect x="85" y="62" width="150" height="58" rx="8" fill="var(--panel2)" stroke="var(--gold)"/>
+        <text x="160" y="82" text-anchor="middle" class="gold">Переправа</text>
+        <text x="160" y="98" text-anchor="middle" class="dim">волот · Cudy · 8 портов</text>
+        <!-- порты -->
+        <circle cx="115" cy="108" r="4" fill="var(--green)"/>
+        <circle cx="140" cy="108" r="4" fill="var(--green)"/>
+        <circle cx="165" cy="108" r="4" fill="var(--green)"/>
+        <circle cx="190" cy="108" r="4" fill="var(--line)"/>
+        <circle cx="215" cy="108" r="4" fill="var(--line)"/>
+        <!-- вниз к серверу и NAS -->
+        <line x1="115" y1="112" x2="85" y2="170" class="ln"/>
+        <line x1="165" y1="112" x2="165" y2="170" class="ln"/>
+        <line x1="215" y1="112" x2="245" y2="170" class="ln"/>
+        <rect x="45" y="170" width="80" height="28" rx="6" fill="none" stroke="var(--line)"/>
+        <text x="85" y="188" text-anchor="middle" class="dim">Даждьбог</text>
+        <rect x="125" y="170" width="80" height="28" rx="6" fill="none" stroke="var(--line)"/>
+        <text x="165" y="188" text-anchor="middle" class="dim">Кощей</text>
+        <rect x="205" y="170" width="80" height="28" rx="6" fill="none" stroke="var(--line)"/>
+        <text x="245" y="188" text-anchor="middle" class="dim">запас</text>
+        <text x="160" y="220" text-anchor="middle" class="dim">кадр входит в один порт — выходит из другого, сам ничего не решая</text>
+      </svg>
+    </div>
+
+    <h2>Атрибуты</h2>
+    <div class="attr"><span class="ic">⚓</span><div><b>Без воли</b><span>не решает ничего: не фильтрует, не знает, кому служит</span></div></div>
+    <div class="attr"><span class="ic">⛹</span><div><b>Порты</b><span>восемь устьев: граница, сервер, NAS и запас</span></div></div>
+    <div class="attr"><span class="ic">⇄</span><div><b>Сквозняк VLAN</b><span>переносит метки, не глядя на них</span></div></div>
+    <div class="attr"><span class="ic">☾</span><div><b>Тихая служба</b><span>работает годами, о нём вспоминают, лишь когда он сломан</span></div></div>
+  </aside>
+
+  <!-- ===== правая колонка: легенда и служба ===== -->
+  <main>
+    <h1>Переправа</h1>
+    <p class="bridge">Волот при Стрибоге — коммутатор Cudy.</p>
+
+    <section class="panel">
+      <h2>Легенда</h2>
+      <p>В волотских сказах есть перевозчик: сам он не воин и не судья, но без него рати не доходят до поля брани. Так и Переправа — тело без собственной воли, что стоит посреди вотчины и переносит кадры от устья к устью.</p>
+      <p>У волота нет глаз и памяти о смыслах: он ведает лишь таблицу портов — кто с какого берега пришёл и куда его отвезти. VLAN-метки, правила и приговоры — не его ремесло; они рождаются на границе, у Стрибога, а Переправа лишь послушно везёт их дальше.</p>
+      <p class="bridge">…и вотчина держится на тихой службе: пока Переправа стоит, боги общаются, не зная о ней.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Служба и тело</h2>
+      <table class="facts">
+        <tr><td>Тело</td><td>коммутатор Cudy</td></tr>
+        <tr><td>Сущность</td><td>волот — тело без воли, служит границе</td></tr>
+        <tr><td>Кому служит</td><td>Стрибог · <a href="volots.html">volots.html</a></td></tr>
+        <tr><td>Доступ</td><td>управление по IP изнутри зоны, порты 80/22</td></tr>
+        <tr><td>Проверка</td><td><code>ping</code> адреса управления</td></tr>
+        <tr><td>Живёт</td><td>в вотчине, перед сервером и Кощеем</td></tr>
+      </table>
+      <div class="actions">
+        <button id="btn-check" class="btn">Проверить тело</button>
+        <button id="btn-copy" class="btn">Скопировать команду</button>
+      </div>
+      <pre id="check-box" hidden>ping -c 3 &lt;адрес-управления-переправы&gt;</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Путь кадра</h2>
+      <p>Три шага, и ни одним больше:</p>
+      <ul class="phases">
+        <li><span class="badge now">1</span><span><b>Пришёл</b> — кадр входит в устье; Переправа смотрит лишь на адрес получателя</span></li>
+        <li><span class="badge">2</span><span><b>Таблица</b> — волот сверяется со своей короткой памятью: с какого берега этот адрес</span></li>
+        <li><span class="badge">3</span><span><b>Ушёл</b> — кадр выходит в единственное нужное устье; метки VLAN проносятся насквозь</span></li>
+      </ul>
+      <div class="rule"><b>Правило переправы:</b> волот не судит. Если кадр можно доставить — он доставлен; судят на границе, а не на мосту.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Свиток переправы</h2>
+      <pre># адрес управления — статичный, только изнутри зоны
+# (доступ к веб-морде и консоли не наружу)
+/interface ... # — у Cudy настройка через веб-интерфейс:
+#   Сеть → LAN → статический IP из подсети зоны
+#   Администрация → смена пароля и, если есть, SSH
+
+# проверка сквозняка VLAN: метки должны доходить насквозь
+# (на сторожевом ПК зоны, с выключенным фильтром):
+tcpdump -i &lt;iface&gt; -n -e vlan
+
+# подтверждение таблицы портов:
+#   статус линка и скорости — на странице состояния свитча</pre>
+      <div class="rule"><b>Правило управления:</b> к Переправе ходят только изнутри вотчины. Ни один путь из дома и извне не должен вести к её веб-морде.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Предостережения</h2>
+      <div class="warn"><b>Петля топит переправу.</b> Два кабеля между Переправой и Стрибогом без STP — и зона тонет в шторме broadcast'ов. Второй провод — только с протоколом петель.</div>
+      <div class="warn"><b>Метки — не его ремесло.</b> Волот переносит VLAN-теги насквозь; если на каком-то порту они срезаны, сегментация тихо рассыпается, а боги продолжают верить, что она есть.</div>
+      <div class="warn"><b>Управление — не для чужих.</b> Пароль свитча по умолчанию — распахнутые ворота: смени его в первый же день и закрой доступ извне зоны.</div>
+      <div class="warn"><b>Питание — его жизнь.</b> Переправа в разрыве всей вотчины: отключение её розетки отрезает сервер и Кощея от дома. Держи её на той же группе питания, что и границу.</div>
+    </section>
+
+    <section class="panel">
+      <h2>План фаз</h2>
+      <ul class="phases">
+        <li><span class="badge now">сейчас</span><span><b>Тихая служба</b> — статический адрес, пароль сменил, петли проверил, VLAN проходит насквозь</span></li>
+        <li><span class="badge">фаза 2</span><span><b>Планирование пути</b> — какой порт ведёт к Кощею, какой в запас; подписи на кабелях</span></li>
+        <li><span class="badge">фаза 3</span><span><b>Зеркало для Око</b> — port-mirror на порт Аргуса: глаза видят всё, что проходит по переправе</span></li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Чек-лист волота</h2>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" data-id="1"><span>Сменён заводской пароль управления</span></label></li>
+        <li><label><input type="checkbox" data-id="2"><span>Веб-морда и SSH недоступны извне вотчины</span></label></li>
+        <li><label><input type="checkbox" data-id="3"><span>Адрес управления записан в реестр зоны</span></label></li>
+        <li><label><input type="checkbox" data-id="4"><span>VLAN-метки проходят насквозь (проверено tcpdump'ом)</span></label></li>
+        <li><label><input type="checkbox" data-id="5"><span>Второй кабель к Стрибогу — только с STP</span></label></li>
+        <li><label><input type="checkbox" data-id="6"><span>Порт к Кощею определён и подписан</span></label></li>
+        <li><label><input type="checkbox" data-id="7"><span>Порт-запас определён и подписан</span></label></li>
+        <li><label><input type="checkbox" data-id="8"><span>Переправа на группе питания с ИБП</span></label></li>
+        <li><label><input type="checkbox" data-id="9"><span>Прошивка свитча актуальна</span></label></li>
+        <li><label><input type="checkbox" data-id="10"><span>Запланирован port-mirror под Око (фаза 3)</span></label></li>
+      </ul>
+      <div class="counter" id="counter"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="creed">Переправа не решает, куда идти, — она просто везёт.</div>
+  <div>PANTHEON.md · волоты · 31.12.2026</div>
+</footer>
+
+<script>
+(function(){
+  var cb = document.getElementById('check-box');
+  var b1 = document.getElementById('btn-check');
+  var b2 = document.getElementById('btn-copy');
+  if(b1 && cb){ b1.addEventListener('click', function(){ cb.hidden = !cb.hidden; }); }
+  if(b2 && cb){ b2.addEventListener('click', function(){
+    navigator.clipboard.writeText(cb.textContent.trim()).then(function(){ b2.textContent = 'Скопировано'; });
+  }); }
+})();
+</script>
+
+<!-- ===== чек-лист: память отметок ===== -->
+<script>
+(function(){
+  var KEY = 'cudy-checklist';
+  var box = document.getElementById('checklist');
+  if(!box) return;
+  var items = box.querySelectorAll('input[type="checkbox"]');
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ saved = {}; }
+  var count = document.getElementById('counter');
+  function paint(){
+    var done = 0;
+    items.forEach(function(it){
+      it.checked = !!saved[it.dataset.id];
+      if(it.checked) done++;
+      it.closest('li').style.opacity = it.checked ? .55 : 1;
+    });
+    if(count) count.innerHTML = 'Отмечено <b>' + done + '</b> из ' + items.length;
+  }
+  items.forEach(function(it){
+    it.addEventListener('change', function(){
+      saved[it.dataset.id] = it.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
+
+</body>
+</html>

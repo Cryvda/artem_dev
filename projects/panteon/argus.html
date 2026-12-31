@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аргус — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#eye">Око и зеркало</a> &rarr; <span>Аргус</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Око стража и список таргетов под надзором">
+          <rect width="300" height="360" fill="#101020"/>
+          <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+          <circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+          <circle cx="22" cy="180" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+          <circle cx="120" cy="30" r="1.2" fill="#2c2c48"/><circle cx="196" cy="26" r="1.2" fill="#2c2c48"/>
+          <!-- павлиньи глаза по углам -->
+          <g stroke="#2c3c5c" stroke-width="1.4" fill="none">
+            <ellipse cx="36" cy="120" rx="11" ry="7.5"/><circle cx="36" cy="120" r="2.6" fill="#4c5a7a"/>
+            <ellipse cx="264" cy="120" rx="11" ry="7.5"/><circle cx="264" cy="120" r="2.6" fill="#4c5a7a"/>
+            <ellipse cx="30" cy="230" rx="8" ry="5.5"/><circle cx="30" cy="230" r="1.8" fill="#2c2c48"/>
+            <ellipse cx="270" cy="250" rx="8" ry="5.5"/><circle cx="270" cy="250" r="1.8" fill="#2c2c48"/>
+          </g>
+          <!-- большое око -->
+          <path d="M110 92 Q150 62 190 92 Q150 122 110 92 Z" fill="#1c2333" stroke="#d4a73c" stroke-width="2"/>
+          <circle cx="150" cy="92" r="14" fill="#0d0d18" stroke="#d4a73c" stroke-width="2"/>
+          <circle cx="150" cy="92" r="6" fill="#d4a73c"/>
+          <circle cx="154" cy="88" r="2" fill="#f0d080"/>
+          <g stroke="#2c3c5c" stroke-width="1.2" fill="none">
+            <path d="M150 108 v10 M120 108 q10 14 30 14 M180 108 q-10 14 -30 14"/>
+          </g>
+          <!-- панель таргетов -->
+          <rect x="55" y="140" width="190" height="165" rx="4" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+          <text x="66" y="158" font-family="PT Mono,Consolas,monospace" font-size="9" fill="#d4a73c">argus &middot; /-/healthy</text>
+          <g font-family="PT Mono,Consolas,monospace" font-size="9.5">
+            <circle cx="72" cy="176" r="4" fill="#3fbf6f"/><text x="84" y="180" fill="#e8e4d8">Prometheus</text><text x="230" y="180" fill="#3fbf6f">up</text>
+            <circle cx="72" cy="196" r="4" fill="#3fbf6f"/><text x="84" y="200" fill="#e8e4d8">Perun</text><text x="230" y="200" fill="#3fbf6f">up</text>
+            <circle cx="72" cy="216" r="4" fill="#3fbf6f"/><text x="84" y="220" fill="#e8e4d8">vm lab</text><text x="230" y="220" fill="#3fbf6f">up</text>
+            <circle cx="72" cy="236" r="4" fill="#3fbf6f"/><text x="84" y="240" fill="#e8e4d8">k3s</text><text x="230" y="240" fill="#3fbf6f">up</text>
+            <circle cx="72" cy="256" r="4" fill="#3fbf6f"/><text x="84" y="260" fill="#e8e4d8">Surya</text><text x="230" y="260" fill="#3fbf6f">up</text>
+            <circle cx="72" cy="276" r="4" fill="none" stroke="#d4a73c" stroke-width="1.4"/><text x="84" y="280" fill="#9a94a8">Gitea</text><text x="230" y="280" fill="#d4a73c">plan</text>
+            <circle cx="72" cy="296" r="4" fill="none" stroke="#d4a73c" stroke-width="1.4"/><text x="84" y="300" fill="#9a94a8">Koschei</text><text x="230" y="300" fill="#d4a73c">plan</text>
+          </g>
+          <path d="M138 344 q12 8 24 0 M244 344 q12 8 24 0" fill="none" stroke="#242438" stroke-width="4" stroke-linecap="round"/>
+          <path d="M138 344 q12 8 24 0 M244 344 q12 8 24 0" fill="none" stroke="#32324c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <figcaption>Часть глаз спит — часть смотрит. <b>Аргус</b> — всевидящее око лабы.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M2 12 q10 -9 20 0 q-10 9 -20 0 Z"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1.2" fill="var(--eye)"/></svg>
+            <span><span class="what">Око</span> — <span class="why">Prometheus: scrape каждые 15 секунд, без выходных</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+            <span><span class="what">Время</span> — <span class="why">TSDB: история метрик, retention 30 дней</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M12 3v18M12 3l5 4-5 3M12 3L7 7l5 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Рог</span> — <span class="why">правила алертов: up == 0 — он кричит</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--eye)" stroke-width="1.6"><path d="M8 4c-2 2.5-2 5.5 0 8l-2 8M16 4c2 2.5 2 5.5 0 8l2 8" stroke-linecap="round"/></svg>
+            <span><span class="what">Язык взгляда</span> — <span class="why">PromQL: вопрос задан — ответ получен</span></span></li>
+          </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Аргус</h1>
+      <p class="subline">Всевидящее око &middot; <b>Prometheus</b> &middot; <b>метрики</b> &middot; <b>PromQL</b> &middot; <span class="fm">PANTHEON.md</span></p>
+
+<p class="lead">В мифах Аргус Паноптес — страж Геры со ста глазами: даже когда часть глаз спит, часть смотрит. Гера поручила ему стеречь Ио; Гермес усыпил его игрой на свирели и погубил, а Гера перенесла глаза на хвост павлина — так страж пережил самого стража.</p>
+
+      <p class="lead">Инфраструктура называет это мониторингом: метрики собираются сами, непрерывно, без человека за пультом. Аргус ничего не чинит — его работа: знать, что происходит, раньше, чем это замечают люди. Хорошее око молчит месяцами и кричит ровно один раз — вовремя.</p>
+
+      <p class="lead">Лаборатория без мониторинга живёт по памяти: «кажется, вчера было медленно». С Аргусом — по данным: вот график, вот точка, вот момент, когда сломалось. Диагноз становится честным.</p>
+
+      <p class="turn">…и око становится спокойствием</p>
+
+      <p class="lead">В пантеоне лаборатории Аргус — всевидящее око: он собирает метрики со всех богов и узлов и держит их историю. Тело — Prometheus: порт <code>9090</code>, язык взгляда — PromQL. Healthcheck: <code>/-/healthy</code>. Око давно открыто: Prometheus живёт в docker на существующей ВМ и уже скрейпит — это не план, а сегодняшний день.</p>
+
+      <div class="btns">
+        <a class="btn btn-blue" href="http://prometheus.home/">&rarr; Перейти к сервису</a>
+        <button class="btn btn-ghost" id="check-argus">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="argus-note">Кнопка дёргает <code>http://prometheus.home/-/healthy</code> — пока око не открыто, скажет честно.</p>
+
+<section class="panel fade">
+        <h2>Око Аргуса: кого он видит</h2>
+        <p class="ph">Каждая строка — scrape-таргет: раз в 15 секунд Аргус смотрит в узел и записывает состояние в свою историю.</p>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Таргет</th><th>Глаза</th><th>Примечание</th></tr></thead>
+          <tbody>
+            <tr><td>Prometheus</td><td><code>:9090 · scrape 15s</code></td><td>сам себя, изнутри</td></tr>
+            <tr><td>Перун</td><td><code>mikrotik_exporter</code></td><td>граница видна как графики</td></tr>
+            <tr><td>ВМ лабы</td><td><code>node_exporter</code></td><td>двух-трёх на старте, дальше — по мере заселения</td></tr>
+            <tr><td>k3s</td><td><code>kube-state-metrics</code></td><td>поды и состояния</td></tr>
+            <tr><td>Gitea</td><td><code>gitea: /metrics</code></td><td>когда встанет — сущность пока без тела и без имени</td></tr>
+            <tr><td>Кощей</td><td>джоб успеха бэкапа</td><td>план: копии под надзором ока</td></tr>
+            <tr><td>Сурья</td><td><code>grafana: /metrics</code></td><td>зеркало само под взглядом</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="note">Gitea и Род — не одно и то же: Род — источник истины (GitHub и локальный Git), Gitea — будущая отдельная сущность с собственным телом и собственным именем.</p>
+      </section>
+
+<section class="panel fade">
+        <h2>Язык взгляда: конфиг и запросы</h2>
+        <p class="ph">Минимум, который открывает роль: Аргус скрейпит, история хранится, вопрос снимается одним запросом.</p>
+        <div class="lbl">prometheus.yml: за кем следить</div>
+        <code class="blk"><span class="cm"># цели собираются в файле, файл — на Рода</span>
+scrape_configs:
+  - job_name: "nodes"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["10.10.0.16:9100", "10.10.0.15:9100"]
+  - job_name: "perun"
+    static_configs:
+      - targets: ["10.10.0.1:9270"]</code>
+        <div class="lbl">Запросы: куда посмотреть в первую очередь</div>
+        <code class="blk"><span class="cm"># жив ли узел</span>
+up == 0
+
+<span class="cm"># свободное место на диске, %</span>
+node_filesystem_avail_bytes / node_filesystem_size_bytes
+
+<span class="cm"># загрузка процессора за минуту</span>
+node_load1</code>
+      </section>
+
+<section class="panel fade">
+        <h2>Когда Аргус кричит</h2>
+        <p class="ph">Око само не бегает за помощью: правило срабатывает — сигнал уходит тому, кто решает.</p>
+        <div class="lbl">Правила алертов (фрагмент)</div>
+        <code class="blk"><span class="cm"># узел молчит две минуты — это авария, а не чих</span>
+groups:
+  - name: lab
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+      - alert: BackupStale
+        expr: time() - last_backup_success > 90000</code>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4Z" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" stroke-linecap="round"/></svg>
+          <span><b>Страж, который кричит на всё, перестаёт быть услышанным.</b> Алерты — только на то, что требует действий. Если уведомления приходят каждый вечер — их начнут смахивать, и настоящий крик утонет в привычке.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Аргус не Кощей.</b> Мониторинг знает, что сломалось; бэкап — как вернуть. И наоборот: метрики не хранят секретов — пароли и токены не попадают в labels ни при каких условиях.</span></div>
+      </section>
+
+<section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">Око растёт вместе с лабой: сначала «жив ли узел», потом глубина, потом автоматический крик.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; сейчас, без новых денег</h4><p>Prometheus в docker на существующей ВМ, node_exporter на двух-трёх ВМ, метрика up. Уже этого достаточно: лаба перестаёт жить по памяти.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; глубина взгляда</h4><p>Экспортер Перуна — трафик и интерфейсы видны как графики. blackbox-проверки: DNS отвечает, порт Gitea открыт (когда соседка встанет). Retention 30 дней.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; автоматический крик</h4><p>Alertmanager и канал уведомлений (почта или мессенджер). Правила: узел молчит, бэкап протух, диск скоро кончится. Тишина Аргуса становится сигналом, что всё в порядке.</p></div>
+        </div>
+      </section>
+
+<section class="panel fade">
+        <h2>Чек-лист Аргуса</h2>
+        <p class="ph">Каждый пункт — один открытый глаз. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="argus-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="argus-checklist">
+                    <li data-k="c1"><span class="box"></span><span class="t">Prometheus установлен и отвечает на <code>/-/healthy</code><span class="s">страж родился</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">node_exporter на всех ВМ, таргеты в состоянии up<span class="s">глаза на узлах открыты</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Экспортер Перуна добавлен: трафик виден как график<span class="s">граница наблюдаема</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Таргеты Сурьи в scrape-конфиге — зеркало под взглядом; Gitea — отдельным таргетом, когда встанет<span class="s">ничего не ускользнуло</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Метрика свободного места на дисках всех узлов<span class="s">полный диск — тихая смерть лабы</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Правило InstanceDown настроено и сигнализирует<span class="s">молчание узла — авария, а не норма</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Успех бэкапа Кощея виден как метрика<span class="s">копии тоже под надзором</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Retention настроен: 30 дней, диск не пухнет<span class="s">история без раздувания хранилища</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Дашборд Сурьи подключён к Аргусу как источник<span class="s">око питает зеркало</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">За неделю ни одного ложного алерта<span class="s">крик, которому верят</span></span></li>
+        </ul>
+      </section>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Аргус — всевидящее око лабы. Страж, который кричит на всё, перестаёт быть услышанным.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; мониторинг и метрики &middot; 29.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* единственная кнопка возврата — ссылка в шапке; здесь только логика проверки и чек-листа */
+
+  var PROBE_URL = "http://prometheus.home/-/healthy";
+  var note = document.getElementById("argus-note");
+  var btn = document.getElementById("check-argus");
+
+  function fetchStatus(url){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 2500);
+    return fetch(url, {signal: ctrl.signal}).then(function(r){
+      clearTimeout(t);
+      return r.ok ? "дух благосклонен · ответ " + r.status : "дух гневается · ответ " + r.status;
+    }).catch(function(){
+      var ctrl2 = new AbortController();
+      var t2 = setTimeout(function(){ ctrl2.abort(); }, 2500);
+      return fetch(url, {mode:"no-cors", signal: ctrl2.signal}).then(function(){
+        clearTimeout(t2);
+        return "дух благосклонен · отвечает";
+      }).catch(function(){
+        clearTimeout(t2);
+        return "шлюз не отвечает — око не смотрит";
+      });
+    });
+  }
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    note.textContent = "прислушиваюсь к оку…";
+    fetchStatus(PROBE_URL).then(function(res){
+      note.textContent = res;
+      btn.disabled = false;
+    });
+  });
+
+  var list = document.getElementById("argus-checklist");
+  var count = document.getElementById("argus-count");
+  var KEY = "argus-checklist";
+
+  function saved(){
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; }
+  }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из " + list.children.length;
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

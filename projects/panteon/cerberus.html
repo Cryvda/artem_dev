@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цербер — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+  --gate:#9b84d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="creatures.html">Существа</a> &rarr; <span>Цербер</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Трёхглавый страж у врат — двор ещё не отстроен">
+<rect width="300" height="360" fill="#101020"/>
+<circle cx="40" cy="60" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="82" r="1.4" fill="#3a3a5c"/>
+<circle cx="54" cy="316" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="304" r="1.4" fill="#3a3a5c"/>
+<circle cx="24" cy="196" r="1.2" fill="#2c2c48"/><circle cx="280" cy="228" r="1.2" fill="#2c2c48"/>
+<!-- врата (контур — двор не отстроен) -->
+<g stroke="#3a3a5c" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6">
+  <path d="M60 310V150c0-50 40-90 90-90s90 40 90 90v160"/>
+  <path d="M40 310h220"/>
+</g>
+<!-- три головы стража -->
+<g stroke="var(--gate)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g><circle cx="95" cy="160" r="22"/><path d="M79 146l-10-12M111 146l10-12M83 166h9M99 166h9M89 176q6 4 12 0"/></g>
+  <g><circle cx="150" cy="132" r="24"/><path d="M132 116l-11-13M168 116l11-13M138 138h9M155 138h9M144 148q6 4 12 0"/></g>
+  <g><circle cx="205" cy="160" r="22"/><path d="M189 146l-10-12M221 146l10-12M193 166h9M209 166h9M199 176q6 4 12 0"/></g>
+</g>
+<!-- ошейник-ключ -->
+<circle cx="150" cy="228" r="9" fill="none" stroke="var(--gold)" stroke-width="2"/>
+<path d="M150 237v26M150 255h12M150 246h10" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+</svg>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><span class="what">Сторож</span> — <span class="why">единственный вход из мира в вотчину, физический мини-ПК</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><circle cx="9" cy="9" r="3.5"/><circle cx="15" cy="15" r="3.5"/><path d="M11.5 11.5c.5-.8.5-1.7 0-2.5" stroke-linecap="round"/></svg>
+            <span><span class="what">Три головы</span> — <span class="why">руки (ssh-вход), туннели (-L), глаза Ока (node_exporter)</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5 20 3M15 5l3 3M12.5 7.5l2.5 2.5" stroke-linecap="round"/></svg>
+            <span><span class="what">Ключ</span> — <span class="why">пускает только своего: ssh-ключ, не пароль</span></span></li>          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="11" width="16" height="8" rx="2"/><path d="M4 15h16M8 11V8M12 11V7M16 11V8" stroke-linecap="round"/></svg>
+            <span><span class="what">Медовый пирог</span> — <span class="why">то, чем стража усыпляют: слабые пароли и отключённый fail2ban</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Цербер</h1>
+      <p class="subline">Сторож у врат &middot; <b>мини-ПК</b> &middot; <b>SSH</b> &middot; порт <b>22</b> &middot; двор не отстроен &middot; <span class="fm">PANTHEON.md</span></p>
+      <p class="lead">Цербер — страж прохода между мирами: он не сторожит богатство, он сторожит <b>проход</b>. В лаборатории это будет физический мини-ПК на границе вотчины: единственная машина, к которой идёт ваш ssh из мира.</p>
+
+      <p class="lead">Двора ещё нет: тело не закуплено. Пока его нет, пускает и ведёт один Янус — но в пантеоне место за Цербером уже держат, и порядок будущего известен: <b>Цербер решает, кого пустить, Янус ведёт дальше</b>. Цепочка выйдет такая: вы &rarr; Цербер (мини-ПК) &rarr; Янус (jump-host) &rarr; вотчина. А пока двора нет, стража несётся на проходе: fail2ban живёт у Януса — с приходом стража переедет к вратам.</p>
+
+      <p class="turn">…двор ждёт своего стража</p>
+
+      <p class="lead">В существах Цербер стоит рядом с Кощеем — как заготовка: телом не обзавёлся, проверять нечего. Кнопка проверки скажет честно: тела ещё нет.</p>
+
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-cerber">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="cerber-note">Пока тела нет — страж не подпрыгнет.</p>
+
+      <section class="panel fade">
+        <h2>Три головы стража</h2>
+        <p class="ph">Не три ума — три обязанности одного стража.</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Голова</th><th>Обязанность</th><th>Чем служит</th></tr></thead>
+            <tbody>
+              <tr><td>Первая</td><td>Ваши руки</td><td><code>ssh</code>-вход с ключом: вы заходите на стража и дальше по вотчине</td></tr>
+              <tr><td>Вторая</td><td>Туннели</td><td><code>ssh -L</code> пробросы к сервисам 10.x — когда нужно заглянуть браузером</td></tr>
+              <tr><td>Третья</td><td>Глаза Ока</td><td><code>node_exporter</code> для Аргуса: страж сам под присмотром</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что будет на страже</h2>
+        <p class="ph">Пять дел, которыми страж заработает своё место у врат.</p>
+        <ul class="steps">
+          <li><span class="n">1</span><span><b>Только ключи</b> — <span class="d"><code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>: пирог из паролей стражу не подают.</span></span></li>
+          <li><span class="n">2</span><span><b>fail2ban</b> — <span class="d">три головы не дремлют: неудачные попытки — и гость упирается в стену.</span></span></li>
+          <li><span class="n">3</span><span><b>Единственная дверь</b> — <span class="d">из мира в вотчину только через Цербера; больше ни одного порта наружу.</span></span></li>
+          <li><span class="n">4</span><span><b>Глаза Ока</b> — <span class="d">node_exporter на страже: Аргус должен видеть и сторожа, иначе кто смотрит за стражем?</span></span></li>
+          <li><span class="n">5</span><span><b>Обновления</b> — <span class="d">security-патчи по расписанию: Числобог заведёт стражу часы.</span></span></li>
+        </ul>
+
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.6"><rect x="4" y="11" width="16" height="8" rx="2"/><path d="M4 15h16M8 11V8M12 11V7M16 11V8" stroke-linecap="round"/></svg>
+          <span><b>Медовый пирог.</b> В мифе Цербера усыпили пирогом, чтобы провести чужака. В наших терминах это <code>PasswordAuthentication yes</code> и отключённый fail2ban — чужак входит. Не кормите стража пирогом.</span></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gate)" stroke-width="1.6"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>
+          <span><b>Страж не хранит.</b> На мини-ПК — только ключи и sshd: никаких сервисов и данных. Упал — потеряли дверь, а не дом.</span></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От закупки до полного стража у врат.</p>
+        <div class="phases p4">
+          <div class="phase"><h4>Фаза 1 &middot; закупка</h4><p>Мини-ПК выбран и куплен: безымянный ящик ждёт, чтобы стать стражем.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; подготовка</h4><p>Система, sshd только по ключам, fail2ban, HostKeyAlias в свитке — стражу велят имя.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; постановка</h4><p>Цепочка <code>ProxyJump cerberus,janus</code>: вход из мира только через Цербера, прочие двери закрываются.</p></div>
+          <div class="phase"><h4>Фаза 4 &middot; итог</h4><p>Глаза Ока на страже и карточка зеленеет: пантеон видит стража — и страж видит входящих.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Цербера</h2>
+        <p class="ph">План стража. Пока двор не отстроен — пункты ждут, отмечать можно вперёд.</p>
+        <p class="count" id="cerber-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="cerberus-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">Мини-ПК закуплен и живёт на границе<span class="s">тело стража на месте</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Система поставлена, лишние пакеты снесены<span class="s">страж не обязан быть пузатым</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">PasswordAuthentication no и PermitRootLogin no<span class="s">парольной дороги нет</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">Ваш ключ лежит в authorized_keys<span class="s">только свой проходит</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">fail2ban поднят и банит по неудачным попыткам<span class="s">пирог не подают</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">Свиток обновлён: ProxyJump cerberus,janus<span class="s">проход стал цепочкой</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">Все прочие двери из мира в вотчину закрыты<span class="s">одна дверь — одна дорога</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">node_exporter на страже отвечает Аргусу<span class="s">глаза Ока открыты</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Авто-обновления по расписанию Числобога<span class="s">страж не ржавеет</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Карточка Цербера в существах зеленеет<span class="s">строка оживает</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Цербер ещё не спит у врат, но место за ними уже держат. Когда тело прибудет — сюда ляжет свиток стража и глаза Ока: <span class="fm">node_exporter</span> и <span class="fm">fail2ban</span>.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; сторож у врат &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "creatures.html";
+  });
+
+  var note = document.getElementById("cerber-note");
+  var btn = document.getElementById("check-cerber");
+  btn.addEventListener("click", function(){
+    note.textContent = "Тела ещё нет: мини-ПК не закуплен, проверять нечего. Когда страж встанет у врат — здесь появится живая проба по ssh.";
+  });
+
+  var list = document.getElementById("cerberus-checklist");
+  var count = document.getElementById("cerber-count");
+  var KEY = "cerberus-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+  function migrate(v){ if (Array.isArray(v)) { var o = {}; v.forEach(function(id){ o[id] = true; }); return o; } return v || {}; }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

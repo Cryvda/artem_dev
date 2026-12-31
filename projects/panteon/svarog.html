@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сварог — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#0d0f14; --panel:#141821; --panel2:#1a1f2b; --line:#2a3140;
+  --gold:#d4a24a; --gold2:#f0c674; --text:#d8dde6; --dim:#8b93a3;
+  --green:#7ec98f; --amber:#e0a458; --red:#d97878; --mono:'JetBrains Mono','Consolas',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'PT Sans','Segoe UI',sans-serif;line-height:1.6}
+a{color:var(--gold2);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.layout>*{min-width:0}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.crumbs{font-size:.85rem;color:var(--dim);margin-bottom:18px}
+.crumbs a{color:var(--dim)}
+.crumbs b{color:var(--gold2)}
+h1{font-size:1.9rem;color:var(--gold2);letter-spacing:.5px}
+.sub{color:var(--dim);font-size:.95rem;margin:4px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:20px;max-width:100%}
+.section h2{color:var(--gold);font-size:1.15rem;margin-bottom:10px}
+.section p{margin:8px 0}
+.lead{color:var(--text)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;border:1px solid var(--gold);
+     background:transparent;color:var(--gold2);font-family:var(--mono);font-size:.85rem;cursor:pointer}
+.btn:hover{background:rgba(212,162,74,.12)}
+.btn.ghost{border-color:var(--line);color:var(--dim)}
+.hint{font-size:.78rem;color:var(--dim);font-family:var(--mono)}
+.attr{margin-top:16px}
+.attr .a{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.attr .a .ic{flex:0 0 26px;height:26px;border-radius:6px;background:rgba(212,162,74,.12);
+     display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:14px}
+.attr .a b{color:var(--gold2);font-weight:600}
+.attr .a span{color:var(--dim);font-size:.88rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono);font-size:.85rem;margin:12px 0}
+.flow .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--gold2)}
+.flow .arrow{color:var(--gold)}
+.rule{border-left:3px solid var(--gold);padding:8px 14px;background:rgba(212,162,74,.06);
+      border-radius:0 8px 8px 0;margin:12px 0;font-style:italic;color:var(--text)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.9rem;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:var(--panel2);color:var(--gold2);font-weight:600}
+td code{font-family:var(--mono);font-size:.85rem;color:var(--gold2)}
+.scroll{background:#0a0c10;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;overflow-x:auto}
+.scroll .cap{font-family:var(--mono);font-size:.75rem;color:var(--dim);margin-bottom:8px}
+pre{font-family:var(--mono);font-size:.82rem;color:var(--text);white-space:pre;overflow-x:auto;max-width:100%}
+.warnbox{border:1px solid var(--amber);border-left:4px solid var(--amber);background:rgba(224,164,88,.07);
+     border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:.92rem}
+.warnbox b{color:var(--amber)}
+.phases .ph{display:flex;gap:12px;margin:10px 0}
+.phases .ph .n{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid var(--gold);
+     color:var(--gold2);display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.checklist{list-style:none}
+.checklist li{padding:7px 0;border-top:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+.checklist input{margin-top:4px;accent-color:var(--gold)}
+.checklist .done{color:var(--dim);text-decoration:line-through}
+.counter{font-family:var(--mono);color:var(--gold2);font-size:.85rem;margin:8px 0}
+.note{font-size:.82rem;color:var(--dim)}
+.illu{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0c10}
+.foot{margin-top:30px;text-align:center;color:var(--dim);font-size:.8rem}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.fade.visible{opacity:1;transform:none}
+.status-ok{color:var(--green);font-family:var(--mono);font-size:.85rem}
+.status-bad{color:var(--amber);font-family:var(--mono);font-size:.85rem}
+</style></head>
+<body>
+<div class="wrap">
+<div class="layout">
+
+<!-- ЛЕВАЯ КОЛОНКА -->
+<div>
+<div class="panel illu">
+<svg viewBox="0 0 300 360" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f0c674"/><stop offset="1" stop-color="#b98a34"/>
+</linearGradient>
+</defs>
+<rect width="300" height="360" fill="#0a0c10"/>
+<g fill="#f0c674" opacity=".5">
+<circle cx="30" cy="36" r="1.2"/><circle cx="70" cy="22" r="1"/><circle cx="120" cy="44" r="1.3"/>
+<circle cx="180" cy="26" r="1"/><circle cx="240" cy="40" r="1.2"/><circle cx="270" cy="20" r="1"/>
+<circle cx="52" cy="66" r="1"/><circle cx="255" cy="70" r="1.1"/>
+</g>
+<text x="150" y="30" text-anchor="middle" font-family="monospace" font-size="11" fill="#8b93a3">svarog · ci / cd · 80 / 443</text>
+<!-- молот и наковальня -->
+<g>
+<path d="M118 118 l64 0 0 16 -64 0 z" fill="url(#fg)"/>
+<rect x="160" y="96" width="14" height="86" rx="3" fill="#2a3140" stroke="#d4a24a" stroke-width="1.4"/>
+<path d="M150 196 h96 l-10 26 h-76 z" fill="#1a1f2b" stroke="#d4a24a" stroke-width="1.5"/>
+<rect x="168" y="222" width="60" height="14" rx="2" fill="#141821" stroke="#2a3140" stroke-width="1.2"/>
+</g>
+<!-- искры -->
+<g fill="#f0c674">
+<circle cx="120" cy="180" r="2.4" opacity=".95"/><circle cx="104" cy="166" r="1.8" opacity=".8"/>
+<circle cx="92" cy="184" r="1.4" opacity=".7"/><circle cx="112" cy="200" r="1.6" opacity=".8"/>
+<circle cx="86" cy="200" r="1.1" opacity=".6"/>
+</g>
+<!-- конвейер -->
+<g font-family="monospace" font-size="9">
+<line x1="40" y1="252" x2="260" y2="252" stroke="#2a3140" stroke-width="2"/>
+<circle cx="66" cy="244" r="5" fill="#7ec98f"/><text x="66" y="270" text-anchor="middle" fill="#7ec98f">ok</text>
+<circle cx="118" cy="244" r="5" fill="#7ec98f"/><text x="118" y="270" text-anchor="middle" fill="#7ec98f">ok</text>
+<circle cx="170" cy="244" r="5" fill="#e0a458"/><text x="170" y="270" text-anchor="middle" fill="#e0a458">run</text>
+<circle cx="222" cy="244" r="5" fill="#7ec98f"/><text x="222" y="270" text-anchor="middle" fill="#7ec98f">ok</text>
+<path d="M72 244 h40" stroke="#7ec98f" stroke-width="1.4"/>
+<path d="M124 244 h40" stroke="#e0a458" stroke-width="1.4" stroke-dasharray="3 3"/>
+<path d="M176 244 h40" stroke="#7ec98f" stroke-width="1.4"/>
+</g>
+<text x="150" y="336" text-anchor="middle" font-family="monospace" font-size="10" fill="#d4a24a">svarog · кузнец-небесник</text>
+<text x="150" y="352" text-anchor="middle" font-family="monospace" font-size="9" fill="#8b93a3">качалку дал — артефакт скован</text>
+</svg></div>
+
+<div class="panel attr">
+<div class="a"><div class="ic">&#10148;</div><div><b>Молот</b><br><span> Actions и Jenkins: push стал качалкой — кузня уже стучит</span></div></div>
+<div class="a"><div class="ic">&#10022;</div><div><b>Наковальня</b><br><span>CI-раннер: место, где куется сборка, а не прод</span></div></div>
+<div class="a"><div class="ic">&#9672;</div><div><b>Ковш-приёмник</b><br><span>артефакты уходят в Велеса, а не копятся в кузне</span></div></div>
+<div class="a"><div class="ic">&#10058;</div><div><b>Огонёк статуса</b><br><span>зелёный крест — сборка скована, красный — кузня ругается</span></div></div>
+</div>
+</div>
+
+<!-- ПРАВАЯ КОЛОНКА -->
+<div>
+<div class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#forge">Кузня</a> &rarr; <b>Сварог</b></div>
+
+<h1>Сварог</h1>
+<div class="sub">кузнец-небесник · CI/CD — Actions / Jenkins · CI-раннер</div>
+
+<div class="section">
+<p class="lead">Сварог — кузнец-небесник, что поковал первое железо. В пантеоне он — <b>кузня конвейера</b>: превратил git push в сборку, сборку — в артефакт, артефакт — в готовый образ. Всё, что куется в кузне, живёт по правилу: один пуш — один удар молота.</p>
+<p>Тело ещё не воплощено целиком: ранер предстоит поднять, слот в кузне уже размечен. Адрес вписан как ожидаемый — страница создана раньше тела, как и у прочих младших богов.</p>
+<div class="btnrow">
+<button class="btn ghost" id="btn-health">Проверить духа</button>
+</div>
+<div class="hint">healthcheck: pipeline status · build success — проверяется руками в UI</div>
+<div id="health-status"></div>
+</div>
+
+
+<div class="section fade">
+<h2>Путь артефакта</h2>
+<div class="flow"><span class="node">git push</span><span class="arrow">&rarr;</span><span class="node">Сварог</span><span class="arrow">&rarr;</span><span class="node">Велес</span><span class="arrow">&rarr;</span><span class="node">Рарог</span></div><div class="rule">Пуш стал качалкой, Сварог сковал артефакт, артефакт лёг в ковш Велеса, а Рарог разнёс по машинам. Кузня не prod и не склад: она кует и раздаёт.</div>
+</div>
+
+<div class="section fade">
+<h2>Конвейер</h2>
+<table>
+<tr><th>Этап</th><th>Что делает</th><th>Куда несёт</th></tr>
+<tr><td>push</td><td>колокол ударил: качалка началась</td><td>в кузню</td></tr>
+<tr><td>build</td><td>сборка и тесты — кузня стучит молотом</td><td>артефакт готов</td></tr>
+<tr><td>publish</td><td>артефакт кладётся в ковш Велеса</td><td><code>lab-artifacts</code></td></tr>
+<tr><td>deploy</td><td>Рарог разносит по машинам</td><td>в поезде</td></tr>
+</table>
+<p class="note">Ничего в кузне не хранится дольше качалки: артефакты ушли — кузня чиста.</p>
+</div>
+
+<div class="section fade">
+<h2>Свитки</h2>
+<div class="scroll"><div class="cap">свиток I · поднять ранер (docker на любой ВМ)</div>
+<pre>docker run -d --name svarog-runner --restart unless-stopped \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -e RUNNER_TOKEN=СМЕН_И_В_СЕКРЕТЫ \
+  <runner-image></pre></div><div class="scroll"><div class="cap">свиток II · качалка в yaml: сборка и вынос артефакта</div>
+<pre>name: forge
+on: [push]
+jobs:
+  build:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t lab-app:$GITHUB_SHA .
+      - run: docker save lab-app | mc pipe veles/lab-artifacts/app.tar</pre></div><div class="scroll"><div class="cap">свиток III · раздача по машинам — руками Рарога</div>
+<pre>ansible-playbook site.yml --limit vms
+# после того, как Сварог положил новый образ в Велеса</pre></div>
+</div>
+
+<div class="section fade">
+<h2>Границы роли</h2>
+<div class="warnbox"><b>Сварог — не prod и не склад.</b> Кузня куёт, а не хранит: артефакты уходят в Велеса, машины обновляет Рарог. Если сборка лежит в кузне дольше качалки — это свал, а не кузня.</div>
+<div class="warnbox"><b>Секреты — не в кузне.</b> Токены ранера, ключи Велеса, пароли — в секрет-хранилище. Кузня публична: всё, что в ней лежит, увидит любой заглянувший в репозиторий.</div>
+</div>
+
+<div class="section fade phases">
+<h2>Фазы</h2>
+<div class="ph"><div class="n">1</div><div><b>Молот:</b> ранер поднят, первая качалка зелёная, артефакт уложен в ковш Велеса.</div></div>
+<div class="ph"><div class="n">2</div><div><b>Наковальня:</b> конвейер устойчив — push идёт в сборку без ручных ходов, тесты бьют брак до деплоя.</div></div>
+<div class="ph"><div class="n">3</div><div><b>Кузня как витрина:</b> код конвейера и конфиги ранера показываются на собеседовании как живой CI/CD.</div></div>
+</div>
+
+<div class="section fade">
+<h2>Чек-лист · 10 пунктов</h2>
+<div class="counter" id="svarog-count">Закрыто: 0 из 10</div>
+<ul class="checklist" id="svarog-checklist">
+<li><label><input type="checkbox">Ранер поднят и виден в UI кузни как живой исполнитель</label></li>
+<li><label><input type="checkbox">Первая качалка прошла до конца: зелёный статус в UI</label></li>
+<li><label><input type="checkbox">Артефакт сборки уложен в ковш Велеса (не остался в кузне)</label></li>
+<li><label><input type="checkbox">Секреты и токены — в секрет-хранилище, в репозитории их нет</label></li>
+<li><label><input type="checkbox">Тесты настроены: брак бьётся до деплоя, а не после</label></li>
+<li><label><input type="checkbox">Deploy-шаг вынесен в Рарога (кузня не деплоит сама)</label></li>
+<li><label><input type="checkbox">Логи качалки сыплются в хронику Локи</label></li>
+<li><label><input type="checkbox">Статус кузни виден в Аргусе (экспортер или webhook)</label></li>
+<li><label><input type="checkbox">Кузня чиста: артефактов старше качалки в ранере нет</label></li>
+<li><label><input type="checkbox">Качалка воспроизводится: выкачал и повторил на другой ВМ</label></li>
+</ul>
+<p class="note">Отметки живут в браузере. Отметил пункт — ткнул, снял — тоже.</p>
+</div>
+
+<div class="foot">Пантеон домашней лаборатории · Сварог · один пуш — один удар молота</div>
+</div>
+
+</div>
+</div>
+
+<script>
+(function(){
+  // fade
+  var obs = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target);} });
+  },{threshold:.05,rootMargin:"0px 0px -20px 0px"});
+  document.querySelectorAll('.fade').forEach(function(el){ obs.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll('.fade:not(.visible)').forEach(function(el){ el.classList.add('visible'); });
+  }, 3000);
+
+  // checklist
+  var KEY='svarog-checklist', boxes=document.querySelectorAll('#svarog-checklist input'), cnt=document.getElementById('svarog-count');
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+  function paint(){
+    var st=load(), n=0;
+    boxes.forEach(function(b,i){ b.checked=!!st[i]; if(b.checked)n++; b.parentElement.parentElement.className = b.checked?'done':''; });
+    cnt.textContent='Закрыто: '+n+' из '+boxes.length;
+  }
+  boxes.forEach(function(b,i){
+    b.addEventListener('change',function(){ var st=load(); st[i]=b.checked; localStorage.setItem(KEY,JSON.stringify(st)); paint(); });
+  });
+  paint();
+
+  // healthcheck
+  var st=document.getElementById('health-status');
+  document.getElementById('btn-health').addEventListener('click',function(){
+    st.textContent='стучусь...'; st.className='status-ok';
+    var done=false, url='http://svarog.home/';
+    var ctl=new AbortController(); var t=setTimeout(function(){ctl.abort();},2500);
+    fetch(url,{signal:ctl.signal,cache:'no-store'}).then(function(r){
+      clearTimeout(t); done=true;
+      st.textContent = r.ok ? 'дух в теле: отвечает 200'
+                            : 'шлюз отвечает, но дух мутный: HTTP '+r.status;
+    }).catch(function(){
+      if(done)return;
+      fetch(url,{mode:'no-cors',cache:'no-store'}).then(function(){
+        st.textContent='дух в теле: порт отвечает (ответ непрозрачен, но жив)';
+      }).catch(function(){
+        st.textContent='шлюз не отвечает — кузня ещё не поставлена';
+        st.className='status-bad';
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

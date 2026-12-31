@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Леший — Пантеон домашней лаборатории</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+  --gate:#9b84d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.status{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.9rem;margin:8px 0 0;min-height:1.2em;color:var(--muted)}
+.status-ok{color:var(--ok)}
+.status-bad{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+
+.phases.p4{grid-template-columns:repeat(2,1fr)}
+.steps{margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px;border-bottom:1px dashed #26263a}
+.steps li:last-child{border-bottom:0}
+.steps .n{flex:none;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold2)}
+.steps b{color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps .d{color:var(--muted)}
+.steps code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="index.html">Пантеон</a> &rarr; <a href="spirits.html">Духи</a> &rarr; <span>Банник</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Баня у кромки леса: труба дымит, в окне тёплый свет, изба ещё не отгорожена">
+<rect width="300" height="360" fill="#101020"/>
+<circle cx="36" cy="54" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="76" r="1.4" fill="#3a3a5c"/>
+<circle cx="26" cy="170" r="1.2" fill="#2c2c48"/><circle cx="280" cy="196" r="1.2" fill="#2c2c48"/>
+<!-- лесная кромка -->
+<path d="M0 300 L24 286 L48 296 L76 282 L104 294 L132 284 L160 296 L190 284 L218 296 L246 284 L272 294 L292 286 L300 292 L300 360 L0 360 Z" fill="#141426"/>
+<!-- забор-очертание: изба ещё не отгорожена -->
+<g stroke="#3a3a5c" stroke-width="2" stroke-dasharray="6 5" fill="none" stroke-linecap="round">
+  <path d="M52 268 V196 M84 268 V200 M116 268 V196 M148 268 V200 M180 268 V196 M212 268 V200 M244 268 V196"/>
+  <path d="M44 268 H252"/>
+</g>
+<!-- баня -->
+<g stroke="#c9973a" stroke-width="2.4" fill="#1c1c2e" stroke-linejoin="round">
+  <path d="M84 264 V208 L132 176 L180 208 V264"/>
+  <path d="M84 208 L132 176 L180 208"/>
+</g>
+<!-- труба и дым -->
+<rect x="160" y="176" width="12" height="26" fill="#1c1c2e" stroke="#c9973a" stroke-width="1.8"/>
+<g stroke="#8a94b0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.55">
+  <path d="M166 172 c-6 -8 6 -14 0 -22 c-6 -8 6 -14 0 -22"/>
+  <path d="M178 174 c-6 -8 6 -14 0 -20"/>
+</g>
+<!-- окно с тёплым светом -->
+<rect x="118" y="228" width="28" height="20" rx="2" fill="#e67e22" opacity="0.85"/>
+<path d="M132 228 V248 M118 238 H146" stroke="#101020" stroke-width="2"/>
+<!-- дверь -->
+<rect x="94" y="234" width="18" height="30" rx="1" fill="none" stroke="#8a6a30" stroke-width="2"/>
+<!-- печные угли у крыльца -->
+<g>
+  <rect x="150" y="252" width="7" height="4" rx="1" fill="#e67e22"/>
+  <rect x="160" y="254" width="6" height="4" rx="1" fill="#f0d080"/>
+  <rect x="154" y="258" width="8" height="4" rx="1" fill="#e6a13c"/>
+</g>
+<!-- полок и таз: пар -->
+<path d="M96 250 h10" stroke="#8a6a30" stroke-width="2" stroke-linecap="round"/>
+<path d="M110 244 a8 4 0 0 0 10 0" stroke="#c9973a" stroke-width="2" fill="none"/>
+<g stroke="#8a94b0" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.7">
+  <path d="M104 238 c-4 -5 4 -9 0 -14"/>
+  <path d="M112 240 c-4 -5 4 -9 0 -14"/>
+</g>
+<!-- земля -->
+<path d="M36 300 H264" stroke="#2c2c48" stroke-width="2" stroke-linecap="round"/>
+</svg>
+        <figcaption><b>Баня у кромки:</b> пар готов, печь тепла — но забор ещё не стоит. <br><b>Банник</b> — свиток пантеона.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3>Атрибуты</h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9973a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="1"/><path d="M8 10V6h8v4M2 20h20"/></svg>
+            <span><span class="what">Карантин</span> — <span class="why">изоляция новичка: живёт в отдельном углу, к богам не выходит</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9973a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.4"/><path d="M12 8.4v4M8 20h8M10 12.4l-2 7.6M14 12.4l2 7.6"/></svg>
+            <span><span class="what">Полок</span> — <span class="why">наблюдение за поведением: сказы новичка идут Гамаюну, двери закрыты</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9973a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2-6 4-9 8-9s6 3 8 9"/><path d="M7 13c1-2 3-3 5-3s4 1 5 3"/></svg>
+            <span><span class="what">Пар и веник</span> — <span class="why">помывка перед входом: патчи, пароли и обновления до пуска в дом</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9973a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0 1 16 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/></svg>
+            <span><span class="what">Вход</span> — <span class="why">допуск в пантеон: только после помывки, с чистым следом</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <h1>Банник</h1>
+      <p class="subline">Дух пара и порога &middot; <b>карантинная зона</b> &middot; зона не отгорожена &middot; <span class="fm">PANTHEON.md</span></p>
+      <p class="lead">Банник — дух бани: тот, кто моет, парит и держит порядок в своём углу. Кто уважает час и правила — выходит чистым; кто бесится в чужой бане — уносит беду. В лаборатории это дух <b>карантина</b>: новичок сначала живёт в изоляции, показывает поведение — и только потом пускается в пантеон.</p>
+
+      <p class="lead">Идея честная: нельзя пускать незнакомое железо прямо к богам. Сначала — баня: отдельный угол, где новичок парится без доступа к святыням; Гамаюн слушает его сказы, Аргус косится через щель — но двери в дом закрыты. Помыл голову, обновил патчи, сменил пароли — тогда можно входить.</p>
+
+      <p class="lead">Пока зона не отгорожена, Банник — честная заготовка: имя есть, стезя понятна, полок пуст. Пантеон не вешает службу на пустое место — но баню можно рубить хоть завтра.</p>
+
+      <p class="turn">…новичок сначала парится</p>
+
+      <div class="btns">
+        <button class="btn btn-ghost" id="check-bannik">&check; Проверить духа</button>
+      </div>
+      <p class="note" id="bannik-note">Зона ещё не отгорожена: проверять нечего. Сначала выберите, из чего рубить баню.</p>
+
+      <section class="panel fade">
+        <h2>Из чего рубить баню</h2>
+        <p class="ph">Кандидаты на изоляцию: выбрать один — и Банник получит полок.</p>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Кандидат</th><th>Как служит</th><th>След в лесу</th></tr></thead>
+            <tbody>
+              <tr><td>Docker-клетка</td><td>новичок живёт в отдельной сети без выхода к богам</td><td><code>docker network</code>, изоляция в compose</td></tr>
+              <tr><td>VLAN на камне Перуна</td><td>Перун даёт угол: отдельная зона, правила прохода держатся на камне</td><td>VLAN-номер и правила MikroTik</td></tr>
+              <tr><td>Отдельная ВМ</td><td>Даждьбог выделяет полок: чистая машина под одного новичка</td><td>ВМ на Проксмоксе</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Путь новичка</h2>
+        <p class="ph">Как чужой становится своим.</p>
+        <div class="flow">
+          <div class="fnode"><b>Приход</b><span>образ или ВМ вошёл во двор</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Баня</b><span>карантин: изолированный угол</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Полок</b><span>сказы идут Гамаюну</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Вход</b><span>помыт — допущен к богам</span></div>
+        </div>
+        <p class="frule">До помывки — <b>ни одной живой двери</b> в пантеон.</p>
+      </section>
+
+      <section class="panel fade">
+        <h2>План фаз</h2>
+        <p class="ph">От клетки к пуску.</p>
+        <div class="phases">
+          <div class="phase"><h4>Фаза 1 &middot; отгородить</h4><p>Выбрать клетку: сеть, VLAN или ВМ — и вырезать у новичка двери к богам.</p></div>
+          <div class="phase"><h4>Фаза 2 &middot; полок</h4><p>Пустить сказы новичка к Гамаюну: наблюдение есть, доступа нет.</p></div>
+          <div class="phase"><h4>Фаза 3 &middot; пуск</h4><p>Помывка: патчи, пароли, обновления — после них новичок входит в пантеон.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Банника</h2>
+        <p class="ph">Путь бани к полку. Пункты запоминаются в этом браузере.</p>
+        <p class="count" id="bannik-count">Закрыто: 0 из 6</p>
+        <ul class="check" id="bannik-checklist">
+          <li data-k="b1"><span class="box"></span><span class="t">Выбрано, из чего рубить баню<span class="s">клетка, VLAN или ВМ</span></span></li>
+          <li data-k="b2"><span class="box"></span><span class="t">Зона отгорожена: у новичка нет дверей к богам<span class="s">изоляция проверена</span></span></li>
+          <li data-k="b3"><span class="box"></span><span class="t">Сказы новичка идут к Гамаюну<span class="s">наблюдение без доступа</span></span></li>
+          <li data-k="b4"><span class="box"></span><span class="t">Помывка описана: патчи, пароли, обновления<span class="s">веник наготове</span></span></li>
+          <li data-k="b5"><span class="box"></span><span class="t">Дверь в пантеон открывается только после помывки<span class="s">правило входа</span></span></li>
+          <li data-k="b6"><span class="box"></span><span class="t">Карточка Банника в духах зеленеет<span class="s">дух на посту</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Банник ждёт своих постояльцев: как только первая баня будет отгорожена, свиток перепишется под избранную изоляцию — и у Банника появится живая проба, как у остальных духов.</p>
+    <p><span class="fm">PANTHEON.md</span> &middot; дух пара и порога &middot; 30.12.2026</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  if (window.self !== window.top) {
+    var tb = document.querySelector(".topbar");
+    if (tb) tb.style.display = "none";
+  }
+  var home = document.querySelector(".topbar a");
+  if (home) home.addEventListener("click", function(e){
+    if (window.self === window.top) return;
+    e.preventDefault();
+    try { if (window.parent && window.parent.closeGod) { window.parent.closeGod(); return; } } catch(err){}
+    window.location.href = "spirits.html";
+  });
+
+  var note = document.getElementById("bannik-note");
+  var btn = document.getElementById("check-bannik");
+  btn.addEventListener("click", function(){
+    note.textContent = "Зона ещё не отгорожена: службу и клетку Банник ещё не получил. Выберите кандидата из «Из чего рубить баню» — и свиток перепишется под него.";
+  });
+
+
+  var list = document.getElementById("bannik-checklist");
+  var count = document.getElementById("bannik-count");
+  var KEY = "bannik-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+  function migrate(v){ if (Array.isArray(v)) { var o = {}; v.forEach(function(id){ o[id] = true; }); return o; } return v || {}; }
+  function paint(){
+    var st = migrate(saved()), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 6";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = migrate(saved());
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  paint();
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll(".fade").forEach(function(el){ el.classList.add("in"); });
+  }, 1500);
+})();
+</script>
+</body>
+</html>

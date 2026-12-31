@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сварожич — Кузнечный огонь · Docker</title>
+<style>
+:root{
+  --bg:#12121f; --panel:#1c1c2e; --panel2:#232338; --ink:#e8e4d8; --muted:#9a94a8;
+  --gold:#d4a73c; --gold2:#f0d080; --line:#33334a;
+  --ok:#3fbf6f; --warn:#e67e22; --off:#e74c3c; --eye:#7ea8c9; --blue:#4c8ef7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PT Sans",Arial,sans-serif;font-size:16px;line-height:1.6}
+/* ЕДИНСТВЕННАЯ верхняя шапка */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:#171725;border-bottom:1px solid var(--line)}
+.topbar .name{font-family:"PT Serif",Georgia,serif;font-size:20px;color:var(--gold2);font-weight:700}
+.topbar a{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);
+  padding:8px 16px;border-radius:4px;text-decoration:none;transition:background .18s,color .18s;white-space:nowrap}
+.topbar a:hover{background:var(--gold);color:#141410}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+.crumbs{font-size:13px;color:var(--muted);margin:22px 0 18px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--gold2)}
+.crumbs span{color:var(--gold2)}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.45}
+figcaption b{color:var(--gold2);font-weight:700}
+.attrs{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.attrs h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.attrs ul{margin:0;padding:0;list-style:none}
+.attrs li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px;color:var(--ink)}
+.attrs .ic{flex:none;width:18px;height:18px;margin-top:1px}
+.attrs .what{color:var(--gold2);font-weight:700}
+.attrs .why{color:var(--muted)}
+h1{font-family:"PT Serif",Georgia,serif;font-size:42px;line-height:1.1;margin:0 0 6px;color:var(--gold2)}
+.subline{font-size:13px;color:var(--muted);margin:0 0 20px}
+.subline b{color:var(--gold2);font-weight:700}
+.subline code{font-family:"PT Mono",Consolas,monospace;color:var(--ink);font-size:12px}
+p{max-width:620px}
+.lead{color:var(--ink)}
+.lead b{color:var(--gold2);font-weight:700}
+.lead code{font-family:"PT Mono",Consolas,monospace;font-size:13px;color:var(--gold2)}
+.turn{color:var(--warn);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:26px 0 10px;font-weight:700}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 8px}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:5px;padding:11px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-blue{background:var(--blue);color:#fff;font-weight:700}
+.btn-blue:hover{background:#5d9bff}
+.btn-ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold2)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;margin:22px 0}
+.panel h2{font-family:"PT Serif",Georgia,serif;font-size:21px;margin:0 0 4px;color:var(--ink)}
+.panel .ph{font-size:13px;color:var(--muted);margin:0 0 16px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fnode{flex:1;min-width:150px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.fnode b{display:block;font-size:15px;color:var(--gold2)}
+.fnode span{font-size:12px;color:var(--muted)}
+.farrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.frule{margin-top:14px;font-size:13px;color:var(--muted);text-align:center;border-top:1px dashed var(--line);padding-top:10px}
+.frule b{color:var(--gold2);font-weight:400}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400;text-align:left;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #26263a;vertical-align:top}
+td:first-child{color:var(--ink)}
+td code{font-family:"PT Mono",Consolas,monospace;font-size:12px;color:var(--gold2)}
+code.blk{display:block;background:#14141f;border:1px solid var(--line);border-radius:6px;padding:12px 14px;
+  font-family:"PT Mono",Consolas,monospace;font-size:12.5px;line-height:1.55;color:#cfe3d4;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.cm{color:#7a8699}
+.warnbox{background:#241d10;border:1px solid #6a4620;border-radius:6px;padding:12px 16px;font-size:14px;margin:12px 0;display:flex;gap:10px}
+.warnbox .ic{flex:none;width:18px;height:18px;margin-top:2px}
+.warnbox b{color:#f0b98a}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.phases{grid-template-columns:1fr}}
+.phase{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:14px}
+.phase h4{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.phase p{font-size:14px;color:var(--muted);margin:0}
+.check{margin:14px 0 0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;
+  margin:8px 0;cursor:pointer;background:var(--panel2);transition:border-color .18s}
+.check li:hover{border-color:var(--gold)}
+.check .box{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:4px;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+.check li.done .box{background:var(--ok);border-color:var(--ok);color:#0d2417}
+.check li.done .box::after{content:"\2713"}
+.check li.done{border-color:#2c5a3c}
+.check .t{font-size:14px;color:var(--ink)}
+.check li.done .t{color:#9fdcb4}
+.check .s{display:block;font-size:12px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin:12px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--muted)}
+footer .fm{color:var(--gold2);font-family:"PT Mono",Consolas,monospace;font-size:13px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.fade.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{transition:none;opacity:1;transform:none}.check li,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="pantheon.html">Пантеон</a> &rarr; <a href="pantheon.html#forge">Кузня</a> &rarr; <span>Сварожич</span></nav>
+
+  <div class="layout">
+
+    <div>
+      <figure class="fade">
+        <svg viewBox="0 0 300 360" role="img" aria-label="Горн с огнём и контейнерами">
+  <rect width="300" height="360" fill="#101020"/>
+  <circle cx="40" cy="46" r="1.4" fill="#3a3a5c"/><circle cx="262" cy="72" r="1.4" fill="#3a3a5c"/>
+  <circle cx="58" cy="320" r="1.4" fill="#3a3a5c"/><circle cx="248" cy="300" r="1.4" fill="#3a3a5c"/>
+  <circle cx="22" cy="180" r="1.2" fill="#2c2c48"/><circle cx="282" cy="210" r="1.2" fill="#2c2c48"/>
+  <path d="M150 250 q-16 -30 6 -52 q-2 20 10 26 q-6 -34 16 -50 q2 24 14 32 q10 -18 26 -14 q-6 22 -12 30 z" fill="#d4622a" opacity="0.9"/>
+  <path d="M150 250 q-10 -20 4 -36 q0 14 8 18 q-4 -24 12 -34 q2 16 10 22 q6 -12 16 -8 q-4 16 -10 22 z" fill="#f0a040" opacity="0.95"/>
+  <path d="M150 250 q-5 -12 2 -20 q0 8 5 11 q-2 -14 7 -19 q1 9 6 13 q3 -7 8 -4 q-2 10 -6 14 z" fill="#f0d080"/>
+  <rect x="60" y="252" width="180" height="14" rx="4" fill="#3a2c1e" stroke="#5a4630" stroke-width="1.5"/>
+  <rect x="70" y="266" width="160" height="34" rx="3" fill="#241d12" stroke="#5a4630" stroke-width="1.5"/>
+  <g stroke="#242438" stroke-width="2" fill="none">
+    <path d="M92 300 q-14 10 -26 12 M208 300 q14 10 26 12"/>
+  </g>
+  <g font-family="PT Mono,Consolas,monospace" font-size="10">
+    <rect x="58" y="52" width="184" height="52" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+    <circle cx="74" cy="70" r="4" fill="#3fbf6f"/>
+    <text x="88" y="74" fill="#e8e4d8">veles</text>
+    <text x="58" y="96" fill="#8a94a8">up 6 days · restart unless-stopped</text>
+    <rect x="58" y="112" width="184" height="52" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+    <circle cx="74" cy="130" r="4" fill="#3fbf6f"/>
+    <text x="88" y="134" fill="#e8e4d8">hermes</text>
+    <text x="58" y="156" fill="#8a94a8">1883 open · 2 topics</text>
+    <rect x="58" y="172" width="184" height="52" rx="5" fill="#1c2333" stroke="#3a4a6a" stroke-width="1.5"/>
+    <circle cx="74" cy="190" r="4" fill="#e67e22"/>
+    <text x="88" y="194" fill="#e8e4d8">svarog-runner</text>
+    <text x="58" y="216" fill="#8a94a8">build running · 12 min</text>
+  </g>
+  <text x="150" y="340" text-anchor="middle" fill="#8a94a8" font-family="PT Mono,Consolas,monospace" font-size="10">огонь не гаснет · тома держат память</text>
+</svg>
+        <figcaption>Огонь в горне не гаснет, пока есть дрова. <b>Сварожич</b> — кузнечный огонь: контейнеры в его пламени живут и перерождаются.</figcaption>
+      </figure>
+
+      <div class="attrs fade">
+        <h3></h3>
+        <ul>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M12 3c2 4 5 6 5 10a5 5 0 0 1-10 0c0-4 3-6 5-10z</svg><span><span class="what">Огонь</span> &mdash; <span class="why">исполнение: контейнер — самодостаточный процесс в изоляции</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M5 3l14 8-14 8z M3 3v16</svg><span><span class="what">Молот compose</span> &mdash; <span class="why">сборка: один файл описывает всё облако, один молот поднимает</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M4 4h16v16H4z M9 9h6v6H9z</svg><span><span class="what">Граница</span> &mdash; <span class="why">изоляция: namespaces и cgroups отделяют горн от дома</span></span></li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6">M4 20l6-6 M14 6l6 6 M10 14l4-4</svg><span><span class="what">Слой образа</span> &mdash; <span class="why">слой: образы собираются слоями, как дрова в горне</span></span></li>
+        </ul>
+        
+      </div>
+    </div>
+
+    <div>
+      <p class="lead">Сварожич — кузнечный огонь Сварога: сын кузнеца и само пламя. У Сварога лежит чертёж, а в горне Сварожича живёт работа: контейнер, самодостаточный процесс в изоляции, живёт столько, сколько нужно, и перерождается столько, сколько приказано.</p>
+
+<p class="lead">Лаборатория давно живёт в контейнерах: Велес стоит в горне, Гермесу предстоит встать туда же, раннер Сварога тоже огонь. Docker на локальном хосте держит их всех: unix-socket по умолчанию, порт 2375 — только если горну приказано слушать сеть, а лучше не приказывать.</p>
+
+<p class="turn">…и дрова становятся пламенем</p>
+
+<p class="lead">В пантеоне лаборатории Сварожич — исполнитель воли: он жжёт то, что собрал Сварог, перерождает упавших и держит горн тёплым. Тело — Docker: docker CLI и compose, unix-socket / 2375. Healthcheck: <code>docker ps — контейнеры живы</code>.</p>
+      <div class="btns">
+        <button class="btn btn-blue" data-copy="docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'">&rarr; Скопировать осмотр горна</button>
+        <button class="btn btn-ghost" data-copy="docker compose -f /root/lab/docker-compose.yml ps">&check; Скопировать перекличку</button>
+      </div>
+      <p class="note" id="szh-note">У огня нет веб-морды — его спрашивают из терминала. Кнопки кладут в буфер команды осмотра; <code>docker ps</code> покажет, кто жив, <code>docker compose ps</code> — кто призван по чертежу.</p>
+
+      <section class="panel fade">
+        <h2>Путь огня</h2>
+        <p class="ph">Сварожич не собирает и не изобретает — он исполняет. Чертёж приходит от кузни, огонь живёт по нему.</p>
+        <div class="flow">
+          <div class="fnode"><b>Сварог</b><span>собирает образ: Dockerfile, слои</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Сварожич</b><span>жжёт контейнер из образа</span></div>
+          <div class="farrow">&rarr;</div>
+          <div class="fnode"><b>Аргус и Локи</b><span>смотрят числа и слушают сказы</span></div>
+        </div>
+        <div class="frule">правило огня: чертёж даёт <b>Сварог</b>, жжёт — <b>Сварожич</b>, а память живёт в томах, не в горне</div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Что живёт в горне</h2>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>Контейнер</th><th>Чьё тело</th><th>Как держится</th></tr></thead>
+          <tbody>
+            <tr><td>veles</td><td>Велес — MinIO, склад мудрости</td><td>том для ковшей, <code>restart unless-stopped</code></td></tr>
+            <tr><td>hermes</td><td>Гермес — Mosquitto, вестник</td><td>1883 внутрь, конфиг и ACL — томом</td></tr>
+            <tr><td>svarog-runner</td><td>Сварог — кузня CI</td><td>docker-sock внутрь, кэш слоёв — томом</td></tr>
+            <tr><td>lada-hub</td><td>Лада — очаг IoT</td><td>прошивается отдельно, хаб слушает 80/1883</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Язык огня: свитки</h2>
+        <p class="ph">Минимум, который открывает роль: осмотр, чертёж, дисциплина.</p>
+
+        <div class="lbl">Осмотр горна</div>
+        <code class="blk">docker ps --format 'table {{.Names}}	{{.Status}}	{{.Image}}'
+<span class="cm"># кто жив, как долго и из чего рождён</span>
+docker compose -f /root/lab/docker-compose.yml ps
+<span class="cm"># перекличка по чертежу Сварога</span></code>
+
+        <div class="lbl">Чертёж: compose, не docker run</div>
+        <code class="blk"><span class="cm"># /root/lab/docker-compose.yml — один молот для всего горна</span>
+services:
+  veles:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    volumes: [ "veles-data:/data" ]
+    mem_limit: 1g
+  hermes:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto:/mosquitto/config
+    ports: [ "1883:1883" ]
+volumes:
+  veles-data:</code>
+
+        <div class="lbl">Дисциплина огня</div>
+        <code class="blk">docker update --restart unless-stopped veles hermes
+<span class="cm"># упавший оживает сам — горн не остывает ночью</span>
+docker system df
+<span class="cm"># сколько дров съел огонь: образы, тома, кэш</span></code>
+      </section>
+
+      <section class="panel fade">
+        <h2>Границы роли</h2>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Сварожич — не ВМ.</b> Контейнер перерождается без памяти: всё, что не в томе и не в образе, гибнет при перерождении. Базы держат данные томами, конфиги — файлами рядом с чертежом.</div></div>
+        <div class="warnbox"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.6"><path d="M12 3l10 18H2z M12 9v5 M12 17v.5"/></svg><div><b>Огонь не слушает всю улицу.</b> Порт 2375 без TLS — открытая дверь в дом: кто дотянулся до порта, тот хозяйничает в системе. Оставлен unix-socket, сеть — только через 8883 и с паролем.</div></div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Фазы огня</h2>
+        <div class="phases">
+          <div class="phase"><h4>Фаза I · Горен жив</h4><p>Все контейнеры лаборатории в compose, restart unless-stopped, тома вынесены. Огонь не зависит от настроения хозяина.</p></div>
+          <div class="phase"><h4>Фаза II · Огонь под присмотром</h4><p>Аргус собирает docker-метрики, Локи слушает stdout каждого горна. Упавший контейнер виден с первого взгляда.</p></div>
+          <div class="phase"><h4>Фаза III · От огня — к Вышеню</h4><p>Сервисы, что выросли из контейнеров, переезжают в k3s. Сварожич остаётся кузней для мелкой работы и отоплением лаборатории.</p></div>
+        </div>
+      </section>
+
+      <section class="panel fade">
+        <h2>Чек-лист Сварожича</h2>
+        <p class="ph">Каждый пункт — дровина в горне. Отмечай кликом — страница запомнит.</p>
+        <p class="count" id="szh-count">Закрыто: 0 из 10</p>
+        <ul class="check" id="szh-checklist">
+          <li data-k="c1"><span class="box"></span><span class="t">Docker поднят, docker ps отвечает<span class="s">горен жив</span></span></li>
+          <li data-k="c2"><span class="box"></span><span class="t">Порт 2375 закрыт, слушает только unix-socket<span class="s">дверь в дом на запоре</span></span></li>
+          <li data-k="c3"><span class="box"></span><span class="t">Велес в compose, том вынесен<span class="s">склад не потеряет ковши при перерождении</span></span></li>
+          <li data-k="c4"><span class="box"></span><span class="t">restart unless-stopped у всех живых огней<span class="s">упавший оживает сам</span></span></li>
+          <li data-k="c5"><span class="box"></span><span class="t">Ни одного контейнера, запущенного docker run руками<span class="s">всё по чертежу</span></span></li>
+          <li data-k="c6"><span class="box"></span><span class="t">mem_limit и restart у каждого сервиса<span class="s">огонь не разжигает весь дом</span></span></li>
+          <li data-k="c7"><span class="box"></span><span class="t">docker system df показан хозяину, кэш почищен<span class="s">дрова расходуются бережно</span></span></li>
+          <li data-k="c8"><span class="box"></span><span class="t">Логи контейнеров текут в Локи<span class="s">сказы горна записаны</span></span></li>
+          <li data-k="c9"><span class="box"></span><span class="t">Аргус видит docker-метрики<span class="s">горен под взглядом</span></span></li>
+          <li data-k="c10"><span class="box"></span><span class="t">Чертёж compose лежит на Рода<span class="s">огонь воспроизводится, а не «по памяти»</span></span></li>
+        </ul>
+      </section>
+    </div>
+
+  </div>
+
+  <footer><p>Чертёж держит Сварог, огонь жжёт Сварожич, память — в томах.</p><p><span class="fm">PANTHEON.md</span> &middot; контейнеры &middot; 30.12.2026</p></footer>
+</div>
+
+<script>(function(){
+  var list = document.getElementById("szh-checklist");
+  var count = document.getElementById("szh-count");
+  var KEY = "svarozhich-checklist";
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+  function paint(){
+    var st = saved(), n = 0;
+    Array.prototype.forEach.call(list.children, function(li){
+      var on = !!st[li.dataset.k];
+      li.classList.toggle("done", on);
+      if(on) n++;
+    });
+    count.textContent = "Закрыто: " + n + " из 10";
+  }
+  list.addEventListener("click", function(e){
+    var li = e.target.closest("li");
+    if(!li) return;
+    var st = saved();
+    st[li.dataset.k] = !st[li.dataset.k];
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e2){}
+    paint();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b){
+    b.addEventListener("click", function(){
+      var txt = b.getAttribute("data-copy");
+      function done(){ b.classList.add("copied"); setTimeout(function(){ b.classList.remove("copied"); }, 1200); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(done);
+      } else { done(); }
+    });
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.08});
+  document.querySelectorAll(".fade").forEach(function(el){ io.observe(el); });
+  setTimeout(function(){
+    document.querySelectorAll(".fade").forEach(function(el){ el.classList.add("in"); });
+  }, 3000);
+})();
+</script>
+</body>
+</html>
